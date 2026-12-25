@@ -58,7 +58,7 @@ If Intervals.icu refuses the key later, Home Assistant asks you to sign in again
 
 The cards come with the integration. There is nothing else to install.
 
-Edit a dashboard, choose **Add card** and search for **Intervals**. If you don't see them, refresh your browser, or restart the Home Assistant app on your phone.
+Edit a dashboard, choose **Add card** and search for **Intervals**. If you don't see them, refresh your browser, or restart the Home Assistant app on your phone. Do the same if a card says "Configuration error" after an update or a restart.
 
 | Card (name in Add card) | What it shows | Type for YAML | Options |
 |---|---|---|---|
