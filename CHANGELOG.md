@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0-beta.1
+## 2.0.0
 
 A rebuild. You don't need to set it up again, but read "Changed" before you upgrade.
 
