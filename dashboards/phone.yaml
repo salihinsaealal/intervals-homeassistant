@@ -1,0 +1,16 @@
+# One column for a phone: what you check in the morning comes first.
+# Paste into a new view: see "Ready-made layouts" in the README.
+title: Training
+path: training
+icon: mdi:bike
+type: sections
+max_columns: 1
+sections:
+  - type: grid
+    cards:
+      - type: custom:intervals-climb-card
+      - type: custom:intervals-night-card
+      - type: custom:intervals-workout-card
+      - type: custom:intervals-week-card
+      - type: custom:intervals-numbers-card
+      - type: custom:intervals-last-card

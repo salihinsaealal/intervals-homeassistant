@@ -1,12 +1,13 @@
 {
   "domain": "intervals_icu",
   "name": "Intervals.icu",
-  "documentation": "https://github.com/salihinsaealal/intervals-icu-homeassistant",
-  "issue_tracker": "https://github.com/salihinsaealal/intervals-icu-homeassistant/issues",
   "codeowners": ["@salihinsaealal"],
-  "version": "1.0.0",
   "config_flow": true,
+  "dependencies": ["frontend", "http", "websocket_api"],
+  "documentation": "https://github.com/salihinsaealal/intervals-homeassistant",
+  "integration_type": "service",
   "iot_class": "cloud_polling",
-  "requirements": ["aiohttp>=3.8.0"],
-  "integration_type": "service"
+  "issue_tracker": "https://github.com/salihinsaealal/intervals-homeassistant/issues",
+  "requirements": [],
+  "version": "2.0.0-beta.1"
 }

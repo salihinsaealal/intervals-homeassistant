@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<!--
+  The real card files with invented data and a stand-in for Home Assistant.
+  From the repository's folder: python3 -m http.server --bind 127.0.0.1 8123
+  then open http://127.0.0.1:8123/scripts/preview.html
+  Address options, also in the form: card, state, theme, width, motion, units.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Intervals.icu cards</title>
+    <style>
+      body {
+        margin: 0; padding: 20px; font: 15px/1.45 Roboto, system-ui, sans-serif;
+        background: #111418; color: #e8eaed;
+        --card-background-color: #1c1c1c; --primary-text-color: #e8eaed;
+        --secondary-text-color: #a3a8b0; --divider-color: #33363b;
+      }
+      body.light {
+        background: #eef0f3; color: #1b1e23;
+        --card-background-color: #fff; --primary-text-color: #1b1e23;
+        --secondary-text-color: #5b626c; --divider-color: #dcdfe4;
+      }
+      form { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+      #cards { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+      figure { margin: 0; }
+      figcaption { font-size: 12px; opacity: .7; margin-bottom: 4px; }
+    </style>
+  </head>
+  <body>
+    <form>
+      <label>Card <select name="card"></select></label>
+      <label>State <select name="state"></select></label>
+      <label>Theme <select name="theme"><option>dark</option><option>light</option></select></label>
+      <label>Width <select name="width"><option>330</option><option>500</option></select></label>
+      <label>Units <select name="units"><option>metric</option><option>imperial</option></select></label>
+      <label>Motion <select name="motion"><option>live</option><option>opening</option><option>off</option></select></label>
+    </form>
+    <div id="cards"></div>
+    <script type="module">
+      // Home Assistant's own card element, near enough.
+      customElements.define("ha-card", class extends HTMLElement {
+        constructor() {
+          super();
+          this.attachShadow({ mode: "open" }).innerHTML = `<style>:host { display: block;
+            box-sizing: border-box; background: var(--card-background-color);
+            border: 1px solid var(--divider-color); border-radius: 12px; }</style><slot></slot>`;
+        }
+      });
+
+      const DAY = 86400000;
+      const today = new Date().toLocaleDateString("sv-SE");
+      const day = (away) => new Date(Date.parse(today) + away * DAY).toISOString().slice(0, 10);
+      const fit = (away) => 50.6 + 7 * Math.sin(away / 45) + Math.sin(away / 4);
+      const tired = (away) => fit(away) + 11.8 * Math.cos(away / 5) + 5 * Math.sin(away / 1.7);
+      const sample = {
+        entry_id: "sample", name: "Sample Rider", today, updated: new Date().toISOString(), stale: false,
+        time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        fitness: { ctl: 50.6, atl: 62.4, form: -12, zone: "optimal", best_before: 61.8, six_weeks_ago: 44.1 },
+        history: Array.from({ length: 380 }, (_, i) => [day(i - 365), fit(i - 365), tired(i - 365)]),
+        trained_today: true,
+        race: { name: "Hill Race", date: day(9), days: 9 },
+        night: [
+          { key: "sleep", value: 25920, date: today, low: 23000, high: 28000 },
+          { key: "hrv", value: 61, date: today, low: 52, high: 70 },
+          { key: "resting_hr", value: 48, date: today, low: 45, high: 51 },
+          { key: "weight", value: 70.6, date: day(-1), low: 70.1, high: 71.4 },
+        ],
+        eftp: { sport: "Ride", watts: 268 },
+        week: {
+          start: day(-((new Date(today).getUTCDay() + 6) % 7)), done: [62, 0, 88, 92, 88, 0, 0], planned: [60, 0, 90, 95, 78, 120, 80],
+          load_done: 330, load_planned: 523, hidden: false,
+        },
+        next_workout: {
+          name: "Threshold 3 x 10", date: day(1), sport: "Ride", seconds: 3960, load: 78,
+          steps: [[720, 55], [600, 98], [300, 50], [600, 98], [300, 50], [600, 98], [840, 55]],
+          text: "Warm up, then 3 x 10 min",
+        },
+        last: {
+          name: "Morning Ride", sport: "Ride", start: `${today}T07:05:00`, metres: 46200, seconds: 5640,
+          load: 88, zones: [840, 2760, 1200, 540, 240, 60], newer_hidden: false,
+        },
+      };
+      const withFitness = (fitness, changes = {}) => ({
+        ...sample, ...changes, fitness: { ...sample.fitness, ...fitness },
+      });
+      const nothing = { ctl: null, atl: null, form: null, zone: null, best_before: null, six_weeks_ago: null };
+
+      // A payload, or a function that ends the subscribe command another way.
+      const STATES = {
+        high_risk: withFitness({ form: -36, zone: "high_risk" }),
+        optimal: sample,
+        grey: withFitness({ form: -4, zone: "grey" }, { race: null }),
+        fresh: withFitness({ form: 12, zone: "fresh" }),
+        transition: withFitness({ form: 28, zone: "transition" }, { race: null }),
+        rest_day: { ...sample, trained_today: false },
+        planned_today: {
+          ...sample, trained_today: false, next_workout: { ...sample.next_workout, date: today },
+        },
+        new_best: withFitness({ ctl: 70, best_before: 60, six_weeks_ago: 55 }),
+        fallen: withFitness({ ctl: 44, form: 12, zone: "fresh", six_weeks_ago: 55 }),
+        new_account: withFitness(
+          { ctl: 6.2, atl: 10.2, form: -4, zone: "grey", best_before: 5.1, six_weeks_ago: null },
+          {
+            history: [[day(-2), 1.4, 3], [day(-1), 5.1, 8.8], [today, 6.2, 10.2]], race: null, eftp: null, next_workout: null,
+            night: sample.night.slice(0, 2).map((item) => ({ ...item, low: null, high: null })),
+            week: { ...sample.week, done: [0, 0, 12, 0, 20, 0, 0], planned: null, load_done: 32, load_planned: null },
+          },
+        ),
+        no_form: withFitness({ atl: null, form: null, zone: null }, { race: null }),
+        all_null: withFitness(nothing, {
+          race: null, trained_today: false, night: [], eftp: null, week: null, next_workout: null, last: null,
+          history: sample.history.slice(0, 366).map(([date]) => [date, 0, null]),
+        }),
+        stale: { ...sample, stale: true, updated: new Date(Date.now() - 2 * 3600000).toISOString() },
+        stale_yesterday: {
+          ...sample, stale: true, trained_today: false, race: { ...sample.race, days: 0 },
+          today: day(-1), updated: new Date(Date.now() - DAY).toISOString(),
+        },
+        runner: {
+          ...sample, eftp: null,
+          last: { ...sample.last, name: "Easy Run", sport: "Run", metres: 8200, seconds: 2760, load: 41, zones: [600, 1500, 540, 100, 20] },
+        },
+        nothing_planned: {
+          ...sample, history: sample.history.slice(0, 366), race: null, next_workout: null,
+          week: { ...sample.week, planned: null, load_planned: null },
+        },
+        weekly_target: { ...sample, week: { ...sample.week, planned: null, load_planned: 500 } },
+        no_shape: {
+          ...sample, next_workout: { ...sample.next_workout, steps: null, text: "Warm up well\n6 hill sprints\nJog home, easy" },
+        },
+        long_text: {
+          ...sample, next_workout: { ...sample.next_workout, steps: null, text: "One more line of a long description\n".repeat(30) },
+        },
+        sprints: {
+          ...sample, next_workout: {
+            ...sample.next_workout, name: "Sprints",
+            steps: [[900, 60], ...Array.from({ length: 24 }, (_, i) => (i % 2 ? [120, 50] : [12, 300])), [600, 50]],
+          },
+        },
+        hidden: {
+          ...sample, week: { ...sample.week, hidden: true }, last: { ...sample.last, newer_hidden: true },
+        },
+        only_hidden: {
+          ...sample, week: { ...sample.week, hidden: true },
+          last: { ...Object.fromEntries(Object.keys(sample.last).map((key) => [key, null])), newer_hidden: true },
+        },
+        markup: {
+          ...sample, race: { ...sample.race, name: "<b>x</b> & co" }, eftp: { sport: "<b>x</b>", watts: 210 },
+          next_workout: { ...sample.next_workout, name: "<b>x</b> & co", steps: null, text: "<img src=x onerror=alert(1)>\n<b>x</b> & co" },
+          last: { ...sample.last, name: "<b>x</b> & co" },
+        },
+        empty: withFitness(nothing, {
+          history: [], race: null, trained_today: false, night: [], eftp: null, next_workout: null, last: null, week: null,
+        }),
+        only_night: withFitness(nothing, {
+          history: [], race: null, trained_today: false, eftp: null, next_workout: null, last: null,
+          week: { ...sample.week, done: [0, 0, 0, 0, 0, 0, 0], planned: null, load_done: 0, load_planned: null },
+        }),
+        loading: () => {},
+        no_entry: () => Promise.reject({ code: "not_found" }),
+      };
+
+      class Connection extends EventTarget {
+        open = new Set();
+        constructor(state) {
+          super();
+          this.state = state;
+        }
+        async subscribeMessage(send) {
+          if (typeof this.state === "function") await this.state();
+          this.open.add(send);
+          if (typeof this.state !== "function") queueMicrotask(() => send(this.state));
+          return async () => this.open.delete(send);
+        }
+        send(payload) {
+          for (const send of this.open) send(payload);
+        }
+      }
+
+      const fakeHass = (state, theme, units) => ({
+        connection: new Connection(STATES[state]),
+        connected: true,
+        themes: { darkMode: theme === "dark" },
+        locale: { language: "en-GB", time_format: "language", time_zone: "local" },
+        config: {
+          time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          unit_system: units === "imperial" ? { length: "mi", mass: "lb" } : { length: "km", mass: "kg" },
+        },
+        callWS: async () => [{ entry_id: "sample", name: "Sample Rider" }],
+      });
+
+      await import("../custom_components/intervals_icu/frontend/intervals-cards.js");
+
+      const form = document.querySelector("form");
+      const types = window.customCards.map((card) => card.type);
+      const fill = (name, values) =>
+        form[name].append(...["all", ...values].map((value) => new Option(value)));
+      fill("card", types);
+      fill("state", Object.keys(STATES));
+      form.card.value = types[0];
+      for (const [name, value] of new URLSearchParams(location.search)) {
+        if (form[name]) form[name].value = value;
+      }
+
+      function show() {
+        const { card, state, theme, width, motion, units } = Object.fromEntries(new FormData(form));
+        document.body.className = theme;
+        const figures = (card === "all" ? types : [card]).flatMap((type) =>
+          (state === "all" ? Object.keys(STATES) : [state]).map((name) => {
+            const element = document.createElement(type);
+            element.setConfig({ type: `custom:${type}`, motion });
+            element.hass = fakeHass(name, theme, units);
+            const figure = document.createElement("figure");
+            figure.style.width = `${width}px`;
+            const caption = document.createElement("figcaption");
+            caption.textContent = `${type}, ${name}`;
+            figure.append(caption, element);
+            return figure;
+          }),
+        );
+        document.querySelector("#cards").replaceChildren(...figures);
+      }
+      form.addEventListener("change", show);
+      show();
+      document.body.dataset.ready = "yes";
+    </script>
+  </body>
+</html>

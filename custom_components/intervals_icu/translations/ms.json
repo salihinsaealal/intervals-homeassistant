@@ -1,0 +1,239 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sambung ke Intervals.icu",
+        "description": "Masukkan kunci API anda. Anda boleh mendapatkannya di bawah Developer Settings dalam [tetapan Intervals.icu]({url}).",
+        "data": {
+          "api_key": "Kunci API"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Log masuk semula",
+        "description": "Intervals.icu menolak kunci API. Masukkan kunci yang baharu. Anda boleh mendapatkannya di bawah Developer Settings dalam [tetapan Intervals.icu]({url}).",
+        "data": {
+          "api_key": "Kunci API"
+        }
+      },
+      "reconfigure": {
+        "title": "Tukar kunci API",
+        "description": "Masukkan kunci API yang baharu. Anda boleh mendapatkannya di bawah Developer Settings dalam [tetapan Intervals.icu]({url}).",
+        "data": {
+          "api_key": "Kunci API"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Intervals.icu menolak kunci API ini.",
+      "cannot_connect": "Tidak dapat menghubungi Intervals.icu. Cuba lagi nanti.",
+      "wrong_athlete": "Kunci API ini tidak boleh membaca data atlet yang disediakan di sini."
+    },
+    "abort": {
+      "already_configured": "Atlet ini sudah disediakan.",
+      "reauth_successful": "Berjaya log masuk semula.",
+      "reconfigure_successful": "Kunci API telah ditukar."
+    }
+  },
+  "device": {
+    "fitness": {
+      "name": "Kecergasan {name}"
+    },
+    "wellness": {
+      "name": "Kesejahteraan {name}"
+    },
+    "training": {
+      "name": "Latihan {name}"
+    },
+    "last_activity": {
+      "name": "Aktiviti terakhir {name}"
+    },
+    "cycling": {
+      "name": "Berbasikal {name}"
+    },
+    "running": {
+      "name": "Larian {name}"
+    },
+    "swimming": {
+      "name": "Renang {name}"
+    },
+    "sport": {
+      "name": "{sport} {name}"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "fitness": {
+        "name": "Kecergasan"
+      },
+      "fatigue": {
+        "name": "Keletihan"
+      },
+      "form": {
+        "name": "Bentuk"
+      },
+      "form_zone": {
+        "name": "Zon bentuk",
+        "state": {
+          "high_risk": "Risiko tinggi",
+          "optimal": "Optimum",
+          "grey": "Zon kelabu",
+          "fresh": "Segar",
+          "transition": "Peralihan"
+        }
+      },
+      "ramp_rate": {
+        "name": "Kadar kenaikan"
+      },
+      "last_update": {
+        "name": "Kemas kini terakhir"
+      },
+      "sleep": {
+        "name": "Tidur"
+      },
+      "sleep_score": {
+        "name": "Skor tidur"
+      },
+      "hrv": {
+        "name": "HRV"
+      },
+      "resting_hr": {
+        "name": "Degupan jantung rehat"
+      },
+      "weight": {
+        "name": "Berat badan"
+      },
+      "steps": {
+        "name": "Langkah"
+      },
+      "readiness": {
+        "name": "Kesediaan"
+      },
+      "spo2": {
+        "name": "SpO2"
+      },
+      "systolic": {
+        "name": "Tekanan darah sistolik"
+      },
+      "diastolic": {
+        "name": "Tekanan darah diastolik"
+      },
+      "body_fat": {
+        "name": "Lemak badan"
+      },
+      "vo2max": {
+        "name": "VO2 maks"
+      },
+      "respiration": {
+        "name": "Kadar pernafasan"
+      },
+      "calories_eaten": {
+        "name": "Kalori dimakan"
+      },
+      "hydration": {
+        "name": "Air diminum"
+      },
+      "soreness": {
+        "name": "Sakit otot"
+      },
+      "fatigue_rating": {
+        "name": "Penilaian keletihan"
+      },
+      "stress": {
+        "name": "Stres"
+      },
+      "mood": {
+        "name": "Suasana hati"
+      },
+      "motivation": {
+        "name": "Motivasi"
+      },
+      "week_load": {
+        "name": "Beban minggu ini"
+      },
+      "week_load_planned": {
+        "name": "Beban dirancang minggu ini"
+      },
+      "week_time": {
+        "name": "Masa minggu ini"
+      },
+      "week_activities": {
+        "name": "Aktiviti minggu ini"
+      },
+      "week_distance": {
+        "name": "Jarak minggu ini"
+      },
+      "next_workout": {
+        "name": "Latihan seterusnya"
+      },
+      "next_race": {
+        "name": "Perlumbaan seterusnya"
+      },
+      "days_to_race": {
+        "name": "Hari ke perlumbaan seterusnya"
+      },
+      "name": {
+        "name": "Nama"
+      },
+      "start": {
+        "name": "Masa mula"
+      },
+      "type": {
+        "name": "Jenis"
+      },
+      "duration": {
+        "name": "Tempoh"
+      },
+      "distance": {
+        "name": "Jarak"
+      },
+      "load": {
+        "name": "Beban"
+      },
+      "average_hr": {
+        "name": "Purata degupan jantung"
+      },
+      "average_power": {
+        "name": "Purata kuasa"
+      },
+      "calories": {
+        "name": "Kalori"
+      },
+      "elevation": {
+        "name": "Jumlah pendakian"
+      },
+      "rpe": {
+        "name": "RPE"
+      },
+      "feel": {
+        "name": "Rasa"
+      },
+      "intensity": {
+        "name": "Keamatan"
+      },
+      "eftp": {
+        "name": "eFTP"
+      },
+      "ftp": {
+        "name": "Tetapan FTP"
+      },
+      "w_prime": {
+        "name": "W'"
+      },
+      "p_max": {
+        "name": "Pmax"
+      },
+      "threshold_hr": {
+        "name": "Degupan jantung ambang"
+      },
+      "threshold_pace": {
+        "name": "Rentak ambang"
+      }
+    }
+  },
+  "issues": {
+    "sensors_replaced": {
+      "title": "Sensor Intervals.icu telah diganti",
+      "description": "Versi 2 menggantikan lima sensor lama dengan sensor yang lebih kecil dan dikumpulkan mengikut peranti. Sensor lama telah dibuang, jadi kemas kini papan pemuka atau automasi yang menggunakannya.\n\n- Wellness → Bentuk\n- Wellness details → peranti Kesejahteraan\n- Events → Latihan seterusnya dan Perlumbaan seterusnya\n- Recent activity dan butirannya → peranti Aktiviti terakhir\n\nPeratusan Wellness yang lama tiada pengganti yang sama. Bentuk ialah kecergasan tolak keletihan, dalam mata."
+    }
+  }
+}

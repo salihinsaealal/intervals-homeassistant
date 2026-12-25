@@ -1,0 +1,239 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Intervals.icu",
+        "description": "Enter your API key. You find it under Developer Settings in [Intervals.icu settings]({url}).",
+        "data": {
+          "api_key": "API key"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in again",
+        "description": "Intervals.icu refused the API key. Enter a new one. You find it under Developer Settings in [Intervals.icu settings]({url}).",
+        "data": {
+          "api_key": "API key"
+        }
+      },
+      "reconfigure": {
+        "title": "Change API key",
+        "description": "Enter the new API key. You find it under Developer Settings in [Intervals.icu settings]({url}).",
+        "data": {
+          "api_key": "API key"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Intervals.icu refused this API key.",
+      "cannot_connect": "Can't reach Intervals.icu. Try again later.",
+      "wrong_athlete": "This API key cannot read the athlete set up here."
+    },
+    "abort": {
+      "already_configured": "This athlete is already set up.",
+      "reauth_successful": "Signed in again.",
+      "reconfigure_successful": "The API key has been changed."
+    }
+  },
+  "device": {
+    "fitness": {
+      "name": "{name} Fitness"
+    },
+    "wellness": {
+      "name": "{name} Wellness"
+    },
+    "training": {
+      "name": "{name} Training"
+    },
+    "last_activity": {
+      "name": "{name} Last activity"
+    },
+    "cycling": {
+      "name": "{name} Cycling"
+    },
+    "running": {
+      "name": "{name} Running"
+    },
+    "swimming": {
+      "name": "{name} Swimming"
+    },
+    "sport": {
+      "name": "{name} {sport}"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "fitness": {
+        "name": "Fitness"
+      },
+      "fatigue": {
+        "name": "Fatigue"
+      },
+      "form": {
+        "name": "Form"
+      },
+      "form_zone": {
+        "name": "Form zone",
+        "state": {
+          "high_risk": "High risk",
+          "optimal": "Optimal",
+          "grey": "Grey zone",
+          "fresh": "Fresh",
+          "transition": "Transition"
+        }
+      },
+      "ramp_rate": {
+        "name": "Ramp rate"
+      },
+      "last_update": {
+        "name": "Last update"
+      },
+      "sleep": {
+        "name": "Sleep"
+      },
+      "sleep_score": {
+        "name": "Sleep score"
+      },
+      "hrv": {
+        "name": "HRV"
+      },
+      "resting_hr": {
+        "name": "Resting heart rate"
+      },
+      "weight": {
+        "name": "Weight"
+      },
+      "steps": {
+        "name": "Steps"
+      },
+      "readiness": {
+        "name": "Readiness"
+      },
+      "spo2": {
+        "name": "SpO2"
+      },
+      "systolic": {
+        "name": "Systolic blood pressure"
+      },
+      "diastolic": {
+        "name": "Diastolic blood pressure"
+      },
+      "body_fat": {
+        "name": "Body fat"
+      },
+      "vo2max": {
+        "name": "VO2 max"
+      },
+      "respiration": {
+        "name": "Respiration"
+      },
+      "calories_eaten": {
+        "name": "Calories eaten"
+      },
+      "hydration": {
+        "name": "Hydration"
+      },
+      "soreness": {
+        "name": "Soreness"
+      },
+      "fatigue_rating": {
+        "name": "Fatigue rating"
+      },
+      "stress": {
+        "name": "Stress"
+      },
+      "mood": {
+        "name": "Mood"
+      },
+      "motivation": {
+        "name": "Motivation"
+      },
+      "week_load": {
+        "name": "Week load"
+      },
+      "week_load_planned": {
+        "name": "Week load planned"
+      },
+      "week_time": {
+        "name": "Week time"
+      },
+      "week_activities": {
+        "name": "Week activities"
+      },
+      "week_distance": {
+        "name": "Week distance"
+      },
+      "next_workout": {
+        "name": "Next workout"
+      },
+      "next_race": {
+        "name": "Next race"
+      },
+      "days_to_race": {
+        "name": "Days to next race"
+      },
+      "name": {
+        "name": "Name"
+      },
+      "start": {
+        "name": "Start time"
+      },
+      "type": {
+        "name": "Type"
+      },
+      "duration": {
+        "name": "Duration"
+      },
+      "distance": {
+        "name": "Distance"
+      },
+      "load": {
+        "name": "Load"
+      },
+      "average_hr": {
+        "name": "Average heart rate"
+      },
+      "average_power": {
+        "name": "Average power"
+      },
+      "calories": {
+        "name": "Calories"
+      },
+      "elevation": {
+        "name": "Elevation gain"
+      },
+      "rpe": {
+        "name": "RPE"
+      },
+      "feel": {
+        "name": "Feel"
+      },
+      "intensity": {
+        "name": "Intensity"
+      },
+      "eftp": {
+        "name": "eFTP"
+      },
+      "ftp": {
+        "name": "FTP setting"
+      },
+      "w_prime": {
+        "name": "W'"
+      },
+      "p_max": {
+        "name": "Pmax"
+      },
+      "threshold_hr": {
+        "name": "Threshold heart rate"
+      },
+      "threshold_pace": {
+        "name": "Threshold pace"
+      }
+    }
+  },
+  "issues": {
+    "sensors_replaced": {
+      "title": "Intervals.icu sensors have been replaced",
+      "description": "Version 2 replaces the five old sensors with smaller ones grouped into devices. The old sensors have been removed, so update any dashboards or automations that use them.\n\n- Wellness → Form\n- Wellness details → the Wellness device\n- Events → Next workout and Next race\n- Recent activity and its details → the Last activity device\n\nThe old Wellness percentage has no exact replacement. Form is fitness minus fatigue, in points."
+    }
+  }
+}

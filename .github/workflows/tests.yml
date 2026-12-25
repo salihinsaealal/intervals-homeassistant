@@ -1,0 +1,33 @@
+name: Tests
+on:
+  push:
+  pull_request:
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - home-assistant: pinned
+            packages: -r requirements_test.txt
+          # The oldest supported Home Assistant, 2026.3. Without the habluetooth
+          # pin, which only suits the pinned version.
+          - home-assistant: oldest supported
+            packages: pytest-homeassistant-custom-component==0.13.317
+    name: pytest (${{ matrix.home-assistant }})
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install ${{ matrix.packages }}
+      - run: pytest
+  node:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --test 'tests/js/*.test.mjs'

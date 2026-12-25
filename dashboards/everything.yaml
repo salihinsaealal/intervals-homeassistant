@@ -1,0 +1,11 @@
+# Every card in one, in a single column.
+# Paste into a new view: see "Ready-made layouts" in the README.
+title: Intervals.icu
+path: intervals
+icon: mdi:bike
+type: sections
+max_columns: 1
+sections:
+  - type: grid
+    cards:
+      - type: custom:intervals-card

@@ -1,0 +1,21 @@
+# Three columns for a tablet or a wall screen.
+# Paste into a new view: see "Ready-made layouts" in the README.
+title: Training wall
+path: training-wall
+icon: mdi:tablet-dashboard
+type: sections
+max_columns: 3
+sections:
+  - type: grid
+    cards:
+      - type: custom:intervals-climb-card
+      - type: custom:intervals-numbers-card
+      - type: custom:intervals-night-card
+  - type: grid
+    cards:
+      - type: custom:intervals-trends-card
+  - type: grid
+    cards:
+      - type: custom:intervals-week-card
+      - type: custom:intervals-workout-card
+      - type: custom:intervals-last-card
