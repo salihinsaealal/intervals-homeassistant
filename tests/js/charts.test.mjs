@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { slice } from "../../custom_components/intervals_icu/frontend/intervals-core.js";
+import { slice } from "../../custom_components/intervals_training/frontend/intervals-core.js";
 import { FakeElement, install } from "./dom.mjs";
 import {
   TRENDS_HTML,
@@ -12,7 +12,7 @@ import {
   trendSvg,
   weekSvg,
   zonesHtml,
-} from "../../custom_components/intervals_icu/frontend/intervals-charts.js";
+} from "../../custom_components/intervals_training/frontend/intervals-charts.js";
 
 const TODAY = "2026-12-25"; // a Friday
 const BAD = /NaN|undefined|null|Infinity/;

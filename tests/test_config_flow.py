@@ -8,7 +8,7 @@ from homeassistant.config_entries import SOURCE_USER
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.intervals_icu.const import API_BASE_URL, DOMAIN
+from custom_components.intervals_training.const import API_BASE_URL, DOMAIN
 
 from .data import ATHLETE
 
@@ -29,7 +29,7 @@ CONNECTION_FAILURES = [
 def mock_setup():
     """Keep a created or reloaded entry from fetching anything."""
     with patch(
-        "custom_components.intervals_icu.async_setup_entry", return_value=True
+        "custom_components.intervals_training.async_setup_entry", return_value=True
     ) as mock:
         yield mock
 
@@ -49,7 +49,6 @@ def requests(aioclient_mock) -> list[tuple[str, str]]:
 def old_entry(hass, **kwargs) -> MockConfigEntry:
     entry = MockConfigEntry(
         domain=DOMAIN,
-        version=2,
         title="Sam Sample",
         data={"athlete_id": "i000001", "api_key": "old-key"},
         unique_id="i000001",
@@ -98,7 +97,7 @@ async def test_setup_asks_only_for_the_key(hass, aioclient_mock):
     assert result["title"] == "Sam Sample"
     assert result["data"] == {"athlete_id": "i000001", "api_key": "new-key"}
     assert result["result"].unique_id == "i000001"
-    assert result["result"].version == 2
+    assert result["result"].version == 1
     assert requests(aioclient_mock) == [(OWN_URL, basic("new-key"))]
 
 

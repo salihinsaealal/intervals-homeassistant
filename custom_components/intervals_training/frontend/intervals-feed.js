@@ -23,7 +23,7 @@ class Feed {
 
   constructor(connection, athlete) {
     this.#connection = connection;
-    this.#message = { type: "intervals_icu/subscribe" };
+    this.#message = { type: "intervals_training/subscribe" };
     if (athlete) this.#message.entry_id = athlete;
     this.#late = setTimeout(() => {
       this.late = true;

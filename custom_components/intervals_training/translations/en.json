@@ -229,11 +229,5 @@
         "name": "Threshold pace"
       }
     }
-  },
-  "issues": {
-    "sensors_replaced": {
-      "title": "Intervals.icu sensors have been replaced",
-      "description": "Version 2 replaces the five old sensors with smaller ones grouped into devices. The old sensors have been removed, so update any dashboards or automations that use them.\n\n- Wellness → Form\n- Wellness details → the Wellness device\n- Events → Next workout and Next race\n- Recent activity and its details → the Last activity device\n\nThe old Wellness percentage has no exact replacement. Form is fitness minus fatigue, in points."
-    }
   }
 }

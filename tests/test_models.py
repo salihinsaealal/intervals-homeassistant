@@ -5,7 +5,7 @@ from statistics import fmean, pstdev
 
 import pytest
 
-from custom_components.intervals_icu.models import (
+from custom_components.intervals_training.models import (
     Week,
     best_before,
     eftp,

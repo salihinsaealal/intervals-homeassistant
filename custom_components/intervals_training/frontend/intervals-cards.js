@@ -340,7 +340,7 @@ export class IntervalsCardEditor extends HTMLElement {
 
   async #findAthletes() {
     try {
-      this.#athletes = await this.#hass.callWS({ type: "intervals_icu/athletes" });
+      this.#athletes = await this.#hass.callWS({ type: "intervals_training/athletes" });
       this.#build();
     } catch {
       // The integration is not set up: there is no athlete to choose.

@@ -2,8 +2,7 @@
 
 from datetime import timedelta
 
-DOMAIN = "intervals_icu"
-ENTRY_VERSION = 2  # of config entries; 1 is that of 1.x
+DOMAIN = "intervals_training"
 API_BASE_URL = "https://intervals.icu/api/v1"
 CONF_ATHLETE_ID = "athlete_id"
 CONF_API_KEY = "api_key"

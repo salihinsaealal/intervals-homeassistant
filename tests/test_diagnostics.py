@@ -9,15 +9,15 @@ from pytest_homeassistant_custom_component.components.diagnostics import (
     get_diagnostics_for_config_entry,
 )
 
-from custom_components.intervals_icu.api import IntervalsError
-from custom_components.intervals_icu.const import DOMAIN
+from custom_components.intervals_training.api import IntervalsError
+from custom_components.intervals_training.const import DOMAIN
 
 from .data import ACTIVITIES, ATHLETE, EVENTS, wellness
 from .test_coordinator import NOW, TODAY, FakeClient
 
 VERSION = json.loads(
     (
-        Path(__file__).parents[1] / "custom_components/intervals_icu/manifest.json"
+        Path(__file__).parents[1] / "custom_components/intervals_training/manifest.json"
     ).read_text()
 )["version"]
 
@@ -36,11 +36,10 @@ async def test_diagnostics(hass, hass_client, monkeypatch):
     )
     fake.errors["races"] = IntervalsError("boom")
     monkeypatch.setattr(
-        "custom_components.intervals_icu.IntervalsClient", lambda *args: fake
+        "custom_components.intervals_training.IntervalsClient", lambda *args: fake
     )
     entry = MockConfigEntry(
         domain=DOMAIN,
-        version=2,
         title=ATHLETE["name"],
         data={"athlete_id": ATHLETE["id"], "api_key": "not-a-real-key"},
         unique_id=ATHLETE["id"],
@@ -101,11 +100,10 @@ async def test_diagnostics_of_an_entry_that_did_not_load(
     fake = FakeClient()
     fake.errors["athlete"] = IntervalsError("boom")
     monkeypatch.setattr(
-        "custom_components.intervals_icu.IntervalsClient", lambda *args: fake
+        "custom_components.intervals_training.IntervalsClient", lambda *args: fake
     )
     entry = MockConfigEntry(
         domain=DOMAIN,
-        version=2,
         title=ATHLETE["name"],
         data={"athlete_id": ATHLETE["id"], "api_key": "not-a-real-key"},
         unique_id=ATHLETE["id"],

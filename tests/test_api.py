@@ -7,7 +7,7 @@ import aiohttp
 import pytest
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from custom_components.intervals_icu.api import (
+from custom_components.intervals_training.api import (
     IntervalsAuthError,
     IntervalsClient,
     IntervalsError,

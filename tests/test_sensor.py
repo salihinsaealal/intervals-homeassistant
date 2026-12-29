@@ -14,20 +14,20 @@ from pytest_homeassistant_custom_component.common import (
     async_fire_time_changed,
 )
 
-from custom_components.intervals_icu.api import IntervalsAuthError, IntervalsError
-from custom_components.intervals_icu.const import DOMAIN
-from custom_components.intervals_icu.coordinator import PARTS
+from custom_components.intervals_training.api import IntervalsAuthError, IntervalsError
+from custom_components.intervals_training.const import DOMAIN
+from custom_components.intervals_training.coordinator import PARTS
 
 from .data import ACTIVITIES, ATHLETE, EVENTS, MORE_WELLNESS, STUB, wellness
 from .test_coordinator import NOW, TODAY, FakeClient
 
 VERSION = json.loads(
     (
-        Path(__file__).parents[1] / "custom_components/intervals_icu/manifest.json"
+        Path(__file__).parents[1] / "custom_components/intervals_training/manifest.json"
     ).read_text()
 )["version"]
 
-TITLE = "Intervals.icu (i999)"  # a 1.x title holds the athlete id
+TITLE = "Intervals.icu (i999)"  # people can put anything in a title
 WELLNESS_ON = ("sleep", "sleep_score", "hrv", "resting_hr", "weight", "steps")
 WELLNESS_OFF = (
     "readiness",
@@ -85,7 +85,7 @@ OFF = {
     "sport_102": ("threshold_hr", "threshold_pace"),
 }
 TRANSLATIONS = (
-    Path(__file__).parent.parent / "custom_components/intervals_icu/translations"
+    Path(__file__).parent.parent / "custom_components/intervals_training/translations"
 )
 
 
@@ -387,7 +387,7 @@ async def test_refused_key(hass, client, clock, monkeypatch, part, after):
 
     client.errors.clear()
     monkeypatch.setattr(
-        "custom_components.intervals_icu.config_flow.IntervalsClient",
+        "custom_components.intervals_training.config_flow.IntervalsClient",
         lambda session, api_key, athlete_id: client,
     )
     await hass.config_entries.flow.async_configure(

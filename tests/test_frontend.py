@@ -7,16 +7,16 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from homeassistant.config_entries import ConfigEntryState
 
-from custom_components.intervals_icu import cards
+from custom_components.intervals_training import cards
 
 from .test_sensor import setup
 
-OLD_URL = "/intervals_icu_cards/intervals-cards.js"  # an earlier form, with ?v=
+OLD_URL = "/intervals_training_cards/intervals-cards.js"  # an earlier form, with ?v=
 
 
 def url() -> str:
     """Where the cards are served: the folder's name is their hash."""
-    return f"/intervals_icu_cards/{cards._digest()}/intervals-cards.js"
+    return f"/intervals_training_cards/{cards._digest()}/intervals-cards.js"
 
 
 async def test_cards_js_served(hass, hass_client, client):
@@ -99,14 +99,14 @@ async def test_resource_created_in_storage_mode(hass, stub_frontend, client):
     [
         OLD_URL,
         f"{OLD_URL}?v=0123abcd",
-        "/intervals_icu_cards/0123abcd/intervals-cards.js",
+        "/intervals_training_cards/0123abcd/intervals-cards.js",
     ],
 )
 async def test_old_resource_updated_and_duplicates_dropped(hass, client, old):
     others = [
         {"id": "c", "url": "/local/other.js", "type": "module"},
         {"id": "d", "url": f"/local{OLD_URL}", "type": "module"},
-        {"id": "e", "url": "/intervals_icu_cards_too/intervals-cards.js"},
+        {"id": "e", "url": "/intervals_training_cards_too/intervals-cards.js"},
     ]
     resources = FakeResources(
         [

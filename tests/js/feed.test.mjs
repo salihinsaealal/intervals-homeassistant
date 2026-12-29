@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, mock, test } from "node:test";
 
-import { join } from "../../custom_components/intervals_icu/frontend/intervals-feed.js";
+import { join } from "../../custom_components/intervals_training/frontend/intervals-feed.js";
 
 /** Stands in for hass.connection; `answer` decides how a subscribe command ends. */
 class FakeConnection extends EventTarget {
@@ -69,7 +69,7 @@ describe("join", () => {
     await settle();
     assert.deepEqual(
       connection.open.map((s) => s.message),
-      [{ type: "intervals_icu/subscribe" }, { type: "intervals_icu/subscribe", entry_id: "abc" }],
+      [{ type: "intervals_training/subscribe" }, { type: "intervals_training/subscribe", entry_id: "abc" }],
     );
   });
 

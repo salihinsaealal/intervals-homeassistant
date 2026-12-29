@@ -6,9 +6,9 @@ from homeassistant.helpers.dispatcher import DATA_DISPATCHER
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.intervals_icu.api import IntervalsAuthError, IntervalsError
-from custom_components.intervals_icu.const import DOMAIN, SIGNAL_UPDATE
-from custom_components.intervals_icu.coordinator import PARTS
+from custom_components.intervals_training.api import IntervalsAuthError, IntervalsError
+from custom_components.intervals_training.const import DOMAIN, SIGNAL_UPDATE
+from custom_components.intervals_training.coordinator import PARTS
 
 from .data import ATHLETE, wellness
 from .test_coordinator import NOW, TODAY, FakeClient

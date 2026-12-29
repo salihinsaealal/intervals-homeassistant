@@ -1,4 +1,4 @@
-<p align="center"><img src="custom_components/intervals_icu/brand/icon.png" width="96" alt="Intervals.icu logo"></p>
+<p align="center"><img src="custom_components/intervals_training/brand/icon.png" width="96" alt="Intervals.icu logo"></p>
 
 # Intervals.icu for Home Assistant
 
@@ -38,7 +38,7 @@ You need Home Assistant **2026.3 or later**.
 
 ### By hand
 
-Copy the folder `custom_components/intervals_icu` into the `custom_components` folder of your Home Assistant settings folder. Then restart Home Assistant.
+Copy the folder `custom_components/intervals_training` into the `custom_components` folder of your Home Assistant settings folder. Then restart Home Assistant.
 
 ## Set up
 
@@ -158,9 +158,22 @@ Good to know:
 
 Data is fetched every 15 minutes. If Intervals.icu can't be reached, sensors keep their last value for up to 2 hours and then show as unavailable. **Last update** stays available, so you can see how old the data is. Cards keep showing the last data and say how old it is. After a Home Assistant restart during an outage, there is nothing to show until Intervals.icu is back.
 
-## Upgrading from 1.x
+## Upgrading from 2.0 or 1.x
 
-You don't need to set anything up again. The five old sensors are **removed**, so change any dashboards and automations that use them. A notice under **Settings → System → Repairs** lists the replacements:
+**You need to set the integration up again.** Version 3 has a new internal name, `intervals_training`. The old one, `intervals_icu`, belongs to [another Intervals.icu integration](https://github.com/jelmer/homeassistant-intervalsicu). Nothing is moved over for you, because an old entry could belong to that one.
+
+1. Copy your API key from [Intervals.icu settings](https://intervals.icu/settings).
+2. In **Settings → Devices & services**, open the Intervals.icu entry you set up with this integration and delete it. Do this for each athlete.
+3. Update to version 3 in HACS, or [by hand](#by-hand).
+4. Delete the folder `custom_components/intervals_icu`. HACS leaves it there. **Keep it if you use the other integration**: in that case, download that one again in HACS, as the two shared this folder.
+5. Restart Home Assistant and refresh your browser.
+6. [Set up](#set-up) the integration again.
+
+Then check these:
+
+- **Cards** keep their type names. If you chose an **Athlete** in a card, choose it again.
+- **Sensors** from 2.0 get their standard names again. Redo any names, units or on/off choices you had changed, and check your automations.
+- **The five sensors from 1.x** are gone. Use these instead:
 
 | Old sensor | Use instead |
 |---|---|

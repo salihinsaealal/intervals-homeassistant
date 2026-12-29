@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.0.0
+
+**You need to set the integration up again.** Follow the [upgrade steps](https://github.com/salihinsaealal/intervals-homeassistant#upgrading-from-20-or-1x) before you update.
+
+### Changed
+
+- The integration's internal name (domain) is now `intervals_training`. The old one, `intervals_icu`, is used by another integration, and installing one overwrote the other.
+- Existing `intervals_icu` entries are not moved over or changed, because they may belong to the other integration.
+- The folder is now `custom_components/intervals_training`. HACS leaves the old folder in place, so delete it yourself unless you use the other integration.
+- Card types stay the same. If you chose an athlete in a card, choose it again.
+
+### Removed
+
+- The automatic upgrade from 1.x and its Repairs notice. The README lists what replaces the old sensors.
+
 ## 2.0.0
 
 A rebuild. You don't need to set it up again, but read "Changed" before you upgrade.

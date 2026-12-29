@@ -38,7 +38,7 @@ USER_AGENT = (
 DECAY = math.exp(-1 / 42)
 # The integration's own lists of fields and categories.
 CONST = runpy.run_path(
-    str(Path(__file__).parents[1] / "custom_components/intervals_icu/const.py")
+    str(Path(__file__).parents[1] / "custom_components/intervals_training/const.py")
 )
 CANNOT_TELL = "can't tell today"
 

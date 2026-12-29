@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { describe, test } from "node:test";
 
-const FRONTEND = new URL("../../custom_components/intervals_icu/frontend/", import.meta.url);
+const FRONTEND = new URL("../../custom_components/intervals_training/frontend/", import.meta.url);
 const FILES = readdirSync(FRONTEND).filter((name) => name.endsWith(".js"));
 const IMPORT = /^import\s[^;]*?from "([^"]+)";$/gm;
 

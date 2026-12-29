@@ -21,7 +21,7 @@ import {
   status,
   timeZone,
   weight,
-} from "../../custom_components/intervals_icu/frontend/intervals-core.js";
+} from "../../custom_components/intervals_training/frontend/intervals-core.js";
 
 const KM = { length: "km", mass: "kg" };
 const MI = { length: "mi", mass: "lb" };

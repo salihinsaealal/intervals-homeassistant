@@ -6,10 +6,10 @@ from datetime import timedelta
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.intervals_icu.api import IntervalsError
-from custom_components.intervals_icu.const import DOMAIN
-from custom_components.intervals_icu.coordinator import PARTS, IntervalsCoordinator
-from custom_components.intervals_icu.payload import build_payload
+from custom_components.intervals_training.api import IntervalsError
+from custom_components.intervals_training.const import DOMAIN
+from custom_components.intervals_training.coordinator import PARTS, IntervalsCoordinator
+from custom_components.intervals_training.payload import build_payload
 
 from .data import ACTIVITIES, EVENTS, STUB, wellness
 from .test_coordinator import NOW, TODAY, FakeClient, ago, ahead

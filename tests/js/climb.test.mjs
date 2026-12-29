@@ -7,7 +7,7 @@ import {
   sceneModel,
   sceneSvg,
   words,
-} from "../../custom_components/intervals_icu/frontend/intervals-climb.js";
+} from "../../custom_components/intervals_training/frontend/intervals-climb.js";
 
 // Invented numbers, shaped like payload.py's reply.
 const payload = (fitness = {}, changes = {}) => ({

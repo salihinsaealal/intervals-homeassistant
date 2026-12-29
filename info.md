@@ -13,8 +13,8 @@ You need Home Assistant 2026.3 or later.
 3. Paste your API key. You find it under Developer Settings in [Intervals.icu settings](https://intervals.icu/settings).
 4. Edit a dashboard, choose **Add card** and search for **Intervals**.
 
-## Upgrading from 1.x
+## Upgrading from 2.0 or 1.x
 
-The five old sensors are removed. A Repairs notice lists what replaces them.
+You need to set the integration up again, because its internal name changed. Read [the upgrade steps](https://github.com/salihinsaealal/intervals-homeassistant#upgrading-from-20-or-1x) before you update.
 
 [Read the full guide](https://github.com/salihinsaealal/intervals-homeassistant)

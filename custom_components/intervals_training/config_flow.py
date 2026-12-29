@@ -15,7 +15,7 @@ from homeassistant.helpers.selector import (
 )
 
 from .api import IntervalsAuthError, IntervalsClient, IntervalsError
-from .const import CONF_API_KEY, CONF_ATHLETE_ID, DOMAIN, ENTRY_VERSION
+from .const import CONF_API_KEY, CONF_ATHLETE_ID, DOMAIN
 
 SETTINGS_URL = "https://intervals.icu/settings"
 SCHEMA = vol.Schema(
@@ -30,7 +30,7 @@ SCHEMA = vol.Schema(
 class IntervalsIcuConfigFlow(ConfigFlow, domain=DOMAIN):
     """Add an athlete, or give one a new API key."""
 
-    VERSION = ENTRY_VERSION
+    VERSION = 1
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None

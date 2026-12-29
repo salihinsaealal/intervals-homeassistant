@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import { FakeElement, install } from "./dom.mjs";
-import { climbBody } from "../../custom_components/intervals_icu/frontend/intervals-climb.js";
+import { climbBody } from "../../custom_components/intervals_training/frontend/intervals-climb.js";
 import {
   LAST,
   NIGHT,
@@ -10,7 +10,7 @@ import {
   TRENDS,
   WEEK,
   WORKOUT,
-} from "../../custom_components/intervals_icu/frontend/intervals-sections.js";
+} from "../../custom_components/intervals_training/frontend/intervals-sections.js";
 
 const TODAY = "2026-12-25";
 const NAME = "<b>x</b> & co";

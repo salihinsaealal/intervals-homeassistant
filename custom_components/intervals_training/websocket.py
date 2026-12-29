@@ -40,7 +40,7 @@ def ws_athletes(
         [
             {
                 "entry_id": entry.entry_id,
-                # Never the title: one from 1.x holds the athlete id.
+                # Never the title: people can change it to anything.
                 "name": athlete_name(
                     entry.runtime_data
                     if entry.state is ConfigEntryState.LOADED

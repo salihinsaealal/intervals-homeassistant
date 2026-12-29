@@ -229,11 +229,5 @@
         "name": "Rentak ambang"
       }
     }
-  },
-  "issues": {
-    "sensors_replaced": {
-      "title": "Sensor Intervals.icu telah diganti",
-      "description": "Versi 2 menggantikan lima sensor lama dengan sensor yang lebih kecil dan dikumpulkan mengikut peranti. Sensor lama telah dibuang, jadi kemas kini papan pemuka atau automasi yang menggunakannya.\n\n- Wellness → Bentuk\n- Wellness details → peranti Kesejahteraan\n- Events → Latihan seterusnya dan Perlumbaan seterusnya\n- Recent activity dan butirannya → peranti Aktiviti terakhir\n\nPeratusan Wellness yang lama tiada pengganti yang sama. Bentuk ialah kecergasan tolak keletihan, dalam mata."
-    }
   }
 }

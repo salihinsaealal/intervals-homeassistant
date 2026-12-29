@@ -15,9 +15,9 @@ import pytest
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.intervals_icu.api import IntervalsClient
-from custom_components.intervals_icu.const import DOMAIN
-from custom_components.intervals_icu.coordinator import IntervalsCoordinator
+from custom_components.intervals_training.api import IntervalsClient
+from custom_components.intervals_training.const import DOMAIN
+from custom_components.intervals_training.coordinator import IntervalsCoordinator
 
 from .test_coordinator import NOW
 

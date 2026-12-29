@@ -5,7 +5,7 @@ import { install, mount, unmount } from "./dom.mjs";
 
 install();
 const { IntervalsCard, IntervalsCardEditor } = await import(
-  "../../custom_components/intervals_icu/frontend/intervals-cards.js"
+  "../../custom_components/intervals_training/frontend/intervals-cards.js"
 );
 
 const NOW = "2026-12-25T06:10:00Z";

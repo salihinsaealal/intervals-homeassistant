@@ -12,7 +12,7 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).parent.parent
-COMPONENT = ROOT / "custom_components" / "intervals_icu"
+COMPONENT = ROOT / "custom_components" / "intervals_training"
 VERSION = json.loads((COMPONENT / "manifest.json").read_text())["version"]
 WRONG_REPO = b"intervals-icu-homeassistant"
 # This file names the wrong repo on purpose. Hidden folders are caches and working

@@ -4,7 +4,7 @@ import json
 import sys
 from pathlib import Path
 
-MANIFEST = Path(__file__).parents[1] / "custom_components/intervals_icu/manifest.json"
+MANIFEST = Path(__file__).parents[1] / "custom_components/intervals_training/manifest.json"
 
 
 def main(args: list[str]) -> int:

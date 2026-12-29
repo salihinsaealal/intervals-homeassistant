@@ -9,14 +9,14 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import UpdateFailed
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.intervals_icu.api import (
+from custom_components.intervals_training.api import (
     IntervalsAuthError,
     IntervalsClient,
     IntervalsError,
     IntervalsRateLimited,
 )
-from custom_components.intervals_icu.const import API_BASE_URL, DOMAIN
-from custom_components.intervals_icu.coordinator import (
+from custom_components.intervals_training.const import API_BASE_URL, DOMAIN
+from custom_components.intervals_training.coordinator import (
     LOGGED,
     PARTS,
     PAUSED_UNTIL,
@@ -540,7 +540,7 @@ def logged(caplog) -> list[tuple[str, str]]:
     found = [
         (record.levelname, record.getMessage())
         for record in caplog.records
-        if record.name.startswith("custom_components.intervals_icu")
+        if record.name.startswith("custom_components.intervals_training")
         and record.levelname != "DEBUG"
     ]
     caplog.clear()
