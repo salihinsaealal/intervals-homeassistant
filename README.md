@@ -164,10 +164,11 @@ Data is fetched every 15 minutes. If Intervals.icu can't be reached, sensors kee
 
 1. Copy your API key from [Intervals.icu settings](https://intervals.icu/settings).
 2. In **Settings → Devices & services**, open the Intervals.icu entry you set up with this integration and delete it. Do this for each athlete.
-3. Update to version 3 in HACS, or [by hand](#by-hand).
-4. Delete the folder `custom_components/intervals_icu`. HACS leaves it there. **Keep it if you use the other integration**: in that case, download that one again in HACS, as the two shared this folder.
-5. Restart Home Assistant and refresh your browser.
-6. [Set up](#set-up) the integration again.
+3. In HACS, open **Intervals.icu** and choose **Remove** from the three dots menu. HACS can't update to version 3 directly, because the name changed. (If you installed by hand, skip this step.)
+4. Check that the folder `custom_components/intervals_icu` is gone, and delete it if it is still there. **If you also use the other integration**, download that one again in HACS instead, as the two shared this folder.
+5. [Install](#install) version 3. If HACS no longer lists Intervals.icu, add the repository again first.
+6. Restart Home Assistant and refresh your browser.
+7. [Set up](#set-up) the integration again.
 
 Then check these:
 
