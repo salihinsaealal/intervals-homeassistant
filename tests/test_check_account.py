@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import math
+import sys
 import urllib.error
 import urllib.parse
 import warnings
@@ -24,6 +25,7 @@ _SPEC = importlib.util.spec_from_file_location(
     "check_account", Path(__file__).parents[1] / "scripts" / "check_account.py"
 )
 check_account = importlib.util.module_from_spec(_SPEC)
+sys.modules["check_account"] = check_account  # so that freezer sets its clock
 _SPEC.loader.exec_module(check_account)
 
 TODAY = date(2026, 12, 25)
