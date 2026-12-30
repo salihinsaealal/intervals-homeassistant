@@ -278,6 +278,19 @@ describe("IntervalsCard", () => {
   });
 });
 
+test("a card draws again when an entity it follows changes, and only then", async () => {
+  const name = part("name", undefined, { watches: ({ entity }) => [entity] });
+  const card = make([name], { entity: "weather.home" }, { states: { "weather.home": { state: "sunny" } } });
+  await settle();
+  send(payload());
+  const { updates } = name.seen;
+  card.hass = { ...card.hass, states: { ...card.hass.states, "light.a": {} } };
+  assert.equal(name.seen.updates, updates);
+  card.hass = { ...card.hass, states: { "weather.home": { state: "rainy" } } };
+  assert.equal(name.seen.updates, updates + 1);
+  assert.equal(name.seen.ctx.hass.states["weather.home"].state, "rainy");
+});
+
 describe("IntervalsCardEditor", () => {
   const SAM = { entry_id: "a", name: "Sam" };
   const ALEX = { entry_id: "b", name: "Alex" };
@@ -342,6 +355,19 @@ describe("IntervalsCardEditor", () => {
     assert.deepEqual(saved.at(-1), {});
   });
 
+  test("asks for a weather entity only when the real weather is shown", async () => {
+    const { form, change, saved, names } = await edit({}, { spec: { sky: true } });
+    assert.deepEqual(names(), ["title", "weather"]);
+    assert.equal(form.data.weather, "form");
+    change({ weather: "real" });
+    assert.deepEqual(saved.at(-1), { weather: "real" });
+    assert.deepEqual(names(), ["title", "weather", "weather_entity"]);
+    change({ weather_entity: "weather.home" });
+    assert.deepEqual(saved.at(-1), { weather: "real", weather_entity: "weather.home" });
+    change({ weather: "form" });
+    assert.deepEqual(saved.at(-1), {});
+  });
+
   test("builds the form again only for a new config or new athletes", async () => {
     const { editor, form, change, saved } = await edit({ title: "A" });
     const { schema, data } = form;
@@ -393,11 +419,11 @@ describe("the cards", () => {
   test("give their editor the options they have", () => {
     const names = (type) => {
       const { spec } = customElements.get(type).getConfigElement();
-      return ["show", "range", "moves"].filter((name) => spec[name]);
+      return ["show", "range", "moves", "sky"].filter((name) => spec[name]);
     };
     assert.deepEqual(TYPES.map(names), [
-      ["show", "moves"],
-      ["moves"],
+      ["show", "moves", "sky"],
+      ["moves", "sky"],
       ["show", "moves"],
       [],
       ["range"],

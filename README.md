@@ -8,19 +8,19 @@ This is an **unofficial community integration**. Intervals.icu did not make it, 
 
 ## What it looks like
 
-The Climb card puts you on a mountain road. The higher you are, the fitter you are.
+The Climb card puts you on a mountain in 3D. The higher you ride, the fitter you are, and the finish is your best.
 
-![The Climb card: a rider on a mountain road, with form zone Optimal and a race in 9 days](docs/images/climb.png)
+![The Climb card: a rider on a 3D mountain road with a finish arch, form zone Optimal and a race in 9 days](docs/images/climb.png)
 
-The colour and weather follow your form.
+Day, dusk and night follow the sun at your home. The weather shows your form, or the real weather if you prefer.
 
-![The Climb card in four colours: High risk, Fresh, Grey zone and Transition](docs/images/climb-colours.png)
+![The Climb card in rain, at dusk, at night and in snow](docs/images/climb-colours.png)
 
 There are cards for the rest too, in light and dark themes.
 
 ![Cards for last night, key numbers, next workout, this week, last ride and fitness graphs](docs/images/cards.png)
 
-The pictures use made-up sample data.
+The pictures use made-up sample data. The rider's body is based on the [MakeHuman](http://www.makehumancommunity.org) base mesh (CC0).
 
 ## Install
 
@@ -62,8 +62,8 @@ Edit a dashboard, choose **Add card** and search for **Intervals**. If you don't
 
 | Card (name in Add card) | What it shows | Type for YAML | Options |
 |---|---|---|---|
-| **Intervals everything** | All the cards below in one | `custom:intervals-card` | Show, Motion |
-| **Intervals climb** | Your fitness as a mountain road, in the colour of your form | `custom:intervals-climb-card` | Motion |
+| **Intervals everything** | All the cards below in one | `custom:intervals-card` | Show, Motion, Weather |
+| **Intervals climb** | Your fitness as a 3D mountain road, with your key numbers and form | `custom:intervals-climb-card` | Motion, Weather |
 | **Intervals last night** | Sleep, HRV, resting heart rate and weight against your usual range | `custom:intervals-night-card` | Show, Motion |
 | **Intervals numbers** | Fitness, fatigue, form and eFTP | `custom:intervals-numbers-card` | |
 | **Intervals trends** | Graphs of fitness, fatigue and form, with planned training dashed | `custom:intervals-trends-card` | Range at first |
@@ -88,6 +88,8 @@ Some cards also have:
 | **Show** (last night) | `hide` | List the values to leave out: `sleep`, `hrv`, `resting_hr`, `weight` |
 | **Range at first** | `range` | `42` (6 weeks), `90` (90 days, the default), `365` (1 year) |
 | **Motion** | `motion` | `live` (the default), `opening` (moves when it opens, then stops), `off` |
+| **Weather in the scene** | `weather` | `form` (the default), `real` |
+| **Weather entity** | `weather_entity` | The weather to show with `real`. If left empty, the first one in Home Assistant |
 
 For example:
 
@@ -101,10 +103,12 @@ motion: opening
 
 ### Reading the Climb card
 
-- **Height** is your fitness. The flag is your best in the last year.
-- **The dot on the road** is where you were 6 weeks ago.
-- **Colour, sun, clouds and rain** follow your form. So do your pedalling speed and how upright you sit.
-- **The rider stops** when you have no activity yet today.
+- **Height** is your fitness. The finish is your best in the last year, and its clock shows the number.
+- **The ring on the road** is where you were 6 weeks ago. The bright part of the road is what you gained since then. A dashed line is what you lost.
+- **The colour of the road** is your form zone. Riding speed follows your form too, and the rider looks tired when it is low.
+- **Clouds and rain** follow your form, unless you choose the real weather.
+- **Day, dusk and night** follow the Sun integration of Home Assistant. Without it, it is always day.
+- **The rider rides on** after you have trained today. Until then they stop with a foot on the ground.
 - **A race** in the next 14 days shows as a countdown.
 
 | Form zone | Form (fitness minus fatigue) |

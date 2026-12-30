@@ -4,7 +4,7 @@
 // The integration puts a hash of these files in their folder's address, so after
 // an upgrade a browser cannot pair one with an old copy of another.
 import { CHARTS_CSS } from "./intervals-charts.js";
-import { CLIMB_CSS, climbAfter, climbBody } from "./intervals-climb.js";
+import { CLIMB_CSS, climbAfter, climbBody, climbWatches } from "./intervals-climb.js";
 import * as core from "./intervals-core.js";
 import { join } from "./intervals-feed.js";
 import * as parts from "./intervals-sections.js";
@@ -68,7 +68,7 @@ const CSS_TEXT = `
  * A card for one athlete. Subclasses only give a `spec`:
  *   size      height in rows of 50 px, for masonry dashboards
  *   sections  what it shows, from top to bottom
- *   moves, range, show: the options its editor offers
+ *   moves, range, show, sky: the options its editor offers
  * A section is
  *   key       its name in `hide`, and the class of its root element
  *   title     its heading, "" for none; `oldTitle` is used instead once the
@@ -77,6 +77,8 @@ const CSS_TEXT = `
  *   body      (payload, ctx) -> HTML, everything from outside through esc()
  *   after     (root, payload, ctx), optional: runs after every update, on the
  *             section's root, whose HTML is only replaced when it changes
+ *   watches   (config, states) -> the entities it follows, optional: the card
+ *             draws again when one of them changes
  * ctx is { hass, config, motion, today, notice, tz, hide, keep }: `today` is null
  * once the data is from another day, `notice` is "" while it is current. What
  * `after` puts in `keep` stays until the section or its data goes, or the section
@@ -137,12 +139,18 @@ export class IntervalsCard extends HTMLElement {
       old.connected !== hass.connected ||
       old.themes?.darkMode !== hass.themes?.darkMode ||
       old.locale !== hass.locale ||
-      old.config !== hass.config;
+      old.config !== hass.config ||
+      this.#watched(hass).some((id) => old.states?.[id] !== hass.states?.[id]);
     if (changed) this.#paint();
   }
 
   get hass() {
     return this.#hass;
+  }
+
+  #watched(hass) {
+    const { sections } = this.constructor.spec;
+    return sections.flatMap(({ watches }) => watches?.(this.#config, hass.states) ?? []);
   }
 
   getCardSize() {
@@ -295,11 +303,18 @@ const LABELS = {
   show: "Show",
   range: "Range at first",
   motion: "Motion",
+  weather: "Weather in the scene",
+  weather_entity: "Weather entity",
 };
 const MOTIONS = [
   { value: "live", label: "Live" },
   { value: "opening", label: "Opening only" },
   { value: "off", label: "Off" },
+];
+
+const WEATHERS = [
+  { value: "form", label: "Your form" },
+  { value: "real", label: "Real weather" },
 ];
 
 const RANGE_OPTIONS = core.RANGES.map(([days, label]) => ({ value: `${days}`, label }));
@@ -355,11 +370,15 @@ export class IntervalsCardEditor extends HTMLElement {
       this.#form.hass = this.#hass;
       this.#form.computeLabel = ({ name }) => LABELS[name];
       this.#form.computeHelper = ({ name }) =>
-        name === "athlete" ? "Leave empty for the first athlete" : undefined;
+        ({
+          athlete: "Leave empty for the first athlete",
+          weather_entity: "Leave empty for the first one",
+        })[name];
       this.#form.addEventListener("value-changed", this.#changed);
       this.append(this.#form);
     }
-    const { moves, range, show } = this.spec;
+    const { moves, range, show, sky } = this.spec;
+    const real = this.#config.weather === "real";
     const athletes = this.#athletes;
     const chosen = this.#config.athlete;
     // One athlete is no choice, unless the card still asks for another.
@@ -373,12 +392,17 @@ export class IntervalsCardEditor extends HTMLElement {
       ...(show ? [{ name: "show", selector: select(parts, { mode: "list", multiple: true }) }] : []),
       ...(range ? [{ name: "range", selector: select(RANGE_OPTIONS) }] : []),
       ...(moves ? [{ name: "motion", selector: select(MOTIONS) }] : []),
+      ...(sky ? [{ name: "weather", selector: select(WEATHERS) }] : []),
+      ...(sky && real
+        ? [{ name: "weather_entity", selector: { entity: { filter: { domain: "weather" } } } }]
+        : []),
     ];
     const { hide: _, ...data } = this.#config;
     const hide = core.hidden(this.#config);
     if (show) data.show = show.map(([key]) => key).filter((key) => !hide.includes(key));
     if (range) data.range = `${core.rangeOf(this.#config)}`;
     if (moves) data.motion = core.motion(this.#config, false);
+    if (sky) data.weather = real ? "real" : "form";
     this.#form.data = data;
     this.#built = JSON.stringify(this.#config);
   }
@@ -397,7 +421,11 @@ export class IntervalsCardEditor extends HTMLElement {
       if (config.range === core.RANGE) delete config.range;
     }
     if (config.motion === "live") delete config.motion;
-    for (const key of ["athlete", "title", "motion"]) {
+    if (config.weather === "form") {
+      delete config.weather;
+      delete config.weather_entity;
+    }
+    for (const key of ["athlete", "title", "motion", "weather_entity"]) {
       if (!config[key]) delete config[key];
     }
     this.#config = config;
@@ -410,7 +438,14 @@ export class IntervalsCardEditor extends HTMLElement {
 
 // ---------- registration ----------
 
-const CLIMB = { key: "climb", body: climbBody, after: climbAfter };
+const CLIMB = {
+  key: "climb",
+  body: (payload, ctx) => climbBody(payload, ctx),
+  after: climbAfter,
+  watches: climbWatches,
+};
+// On a card of its own it has the numbers under it, as no other part shows them.
+const CLIMB_ALONE = { ...CLIMB, body: (payload, ctx) => climbBody(payload, ctx, true) };
 const { NIGHT, NUMBERS, TRENDS, WEEK, WORKOUT, LAST } = parts;
 
 const CARDS = [
@@ -419,8 +454,9 @@ const CARDS = [
     name: "Intervals everything",
     description: "All the Intervals.icu cards in one. Switch off the parts you don't want.",
     spec: {
-      size: 32,
+      size: 38,
       moves: true,
+      sky: true,
       show: [
         ["climb", "Climb"],
         ["night", "Last night"],
@@ -436,8 +472,8 @@ const CARDS = [
   {
     type: "intervals-climb-card",
     name: "Intervals climb",
-    description: "A mountain road where your height is your fitness, in the colour of your form.",
-    spec: { size: 5, moves: true, sections: [CLIMB] },
+    description: "A 3D mountain where your height is your fitness and the finish is your best.",
+    spec: { size: 12, moves: true, sky: true, sections: [CLIMB_ALONE] },
   },
   {
     type: "intervals-night-card",

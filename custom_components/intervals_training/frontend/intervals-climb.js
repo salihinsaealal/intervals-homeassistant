@@ -1,21 +1,29 @@
-// The Climb scene: a rider on a mountain road, moved by the athlete's numbers.
+// The Climb: where fitness stands on the mountain, in words, numbers and a picture.
 
-import { cadence, climb, esc } from "./intervals-core.js";
+import { signed } from "./intervals-charts.js";
+import { ZONES, climb, esc } from "./intervals-core.js";
+import { MOUNTAIN_CSS, Mountain, VIEW_HTML } from "./intervals-mountain.js";
+import { sceneModel, skyOf, watched } from "./intervals-scene.js";
+import { NUMBERS } from "./intervals-sections.js";
 
-const FOOT = 34; // where the road stands for height 0
-const TOP = 262; // the summit
-const OPENING = 1.5; // seconds
-const TURN = 2 * Math.PI;
+// The form bar, from tired to fresh: where each zone starts and ends.
+const BAR = [-50, 30];
+const LIMITS = {
+  high_risk: [-50, -30],
+  optimal: [-30, -10],
+  grey: [-10, 5],
+  fresh: [5, 20],
+  transition: [20, 30],
+};
 
-/** What sceneSvg draws: climb()'s values, with the form and today's riding. */
-export function sceneModel(payload) {
-  const { form } = payload?.fitness ?? {};
-  return {
-    ...climb(payload),
-    form: Number.isFinite(form) ? form : null,
-    riding: payload?.trained_today === true,
-  };
-}
+// In whole numbers, as the card shows the form.
+const RANGES = {
+  high_risk: "below −30",
+  optimal: "−30 to −11",
+  grey: "−10 to +5",
+  fresh: "+6 to +20",
+  transition: "above +20",
+};
 
 const summitText = ({ best, isNewBest }) =>
   isNewBest ? "New best" : best === null ? "" : `Best ${best}`;
@@ -43,284 +51,80 @@ export function words(payload, { today = payload?.today, notice } = {}) {
   return { name, say, race, label };
 }
 
-// ---------- drawing ----------
-
-/** The road's y at x. It only ever climbs, up to the summit. */
-const road = (x) =>
-  x <= TOP
-    ? 166 - 90 * Math.pow(Math.max(0, x) / TOP, 1.12) - Math.sin(x / 19) * 1.4
-    : road(TOP) + (x - TOP) * 0.55;
-
-const roadX = (height) => FOOT + height * (TOP - FOOT);
-
-function roadPath(from, to) {
-  let path = "";
-  for (let x = from; x < to; x += 4) path += `${path ? "L" : "M"}${x} ${road(x).toFixed(1)}`;
-  return `${path || "M"}${path ? "L" : ""}${to} ${road(to).toFixed(1)}`;
-}
-
-const cloud = (x, y, scale, opacity) =>
-  `<g class="cloud" transform="translate(${x} ${y}) scale(${scale})" fill="var(--cloud)" opacity="${opacity}"><circle r="11"/><circle cx="14" cy="-6" r="14"/><circle cx="30" r="11"/><rect x="-6" width="42" height="11" rx="5.5"/></g>`;
-
-/** Where the knee bends between hip and foot, for a leg of two equal parts. */
-function knee(hip, foot, part) {
-  const dx = foot[0] - hip[0];
-  const dy = foot[1] - hip[1];
-  const length = Math.hypot(dx, dy);
-  const reach = Math.min(length, 2 * part - 0.01);
-  const out = Math.sqrt(part * part - (reach * reach) / 4);
-  return [(hip[0] + foot[0]) / 2 + (dy / length) * out, (hip[1] + foot[1]) / 2 - (dx / length) * out];
-}
-
-/** The rider: upright when fresh (1), hunched when tired (0). */
-function rider(fresh, riding, wheel) {
-  const tired = 1 - fresh;
-  const hip = [-6, -27.5];
-  const hand = [11.5, -23];
-  const shoulder = [6 + tired, -35 + tired * 4];
-  const head = [shoulder[0] + 4 + tired * 1.5, shoulder[1] - 6 + tired * 3];
-  const pedal = (offset) => [-1 + Math.cos(wheel + offset) * 4, -9 + Math.sin(wheel + offset) * 4];
-  const leg = (foot, opacity) =>
-    `<polyline points="${hip} ${knee(hip, foot, 11.8)} ${foot}" stroke-opacity="${opacity}"/>`;
-  const spoke = (x, i) => {
-    const angle = wheel * 2.4 + (i * Math.PI) / 3;
-    const dx = Math.cos(angle) * 8;
-    const dy = Math.sin(angle) * 8;
-    return `<line x1="${x - dx}" y1="${-9 - dy}" x2="${x + dx}" y2="${-9 + dy}" stroke-width=".7" stroke-opacity=".6"/>`;
-  };
-  const rim = (x) =>
-    `<circle cx="${x}" cy="-9" r="8.6"/>${[0, 1, 2].map((i) => spoke(x, i)).join("")}`;
-  const farFoot = riding ? pedal(Math.PI) : [-9, -0.5]; // on the ground
-  return (
-    `<g fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round">` +
-    `<g stroke-width="1.7">${rim(-13)}${rim(13)}<path d="M-13 -9L-1 -9L9 -21L-5 -21ZM-1 -9L-6 -25M9 -21L13 -9M9 -21L9.5 -23.5L12 -23.5"/></g>` +
-    `<g stroke-width="3">${leg(farFoot, 0.55)}${leg(pedal(0), 1)}<polyline points="${hip} ${shoulder} ${hand}"/></g>` +
-    `<circle cx="${head[0]}" cy="${head[1]}" r="4" fill="var(--ink)" stroke="none"/></g>`
-  );
-}
-
-/** 0 at form -40, 1 at 35, as the scene's light and posture go. */
-const freshness = (form) => Math.min(1, Math.max(0, (form + 40) / 75));
-
-const cloudCover = (form) => (form === null ? 0 : Math.max(0, 1 - freshness(form) * 1.35));
-
-function sky({ form, rain }, drift) {
-  if (form === null) return "";
-  const fresh = freshness(form);
-  const cover = cloudCover(form);
-  const across = (x, speed) => ((((x + drift * speed + 60) % 440) + 440) % 440) - 60;
-  const clouds = cover
-    ? cloud(across(190, 1), 66, 1.1, cover) +
-      cloud(across(40, 0.7), 58, 0.8, cover * 0.85) +
-      cloud(across(310, 0.85), 52, 0.95, cover * 0.9)
-    : "";
-  const drops = Array.from({ length: rain }, (_, i) => {
-    const x = (i * 47 + 13) % 320;
-    const y = 62 + ((i * 31 + drift * 9) % 62);
-    return `<line x1="${x}" y1="${y}" x2="${x - 3}" y2="${y + 8}"/>`;
+/** The form on a bar of its zones; nothing without a form value. */
+export function formBar(payload) {
+  const { form, zone } = sceneModel(payload);
+  if (form === null || !zone) return "";
+  const parts = ZONES.map(({ key, colour }) => {
+    const [from, to] = LIMITS[key];
+    return `<i class="${key === zone.key ? "on" : ""}" style="flex:${to - from};background:${colour}"></i>`;
   }).join("");
+  const at = Math.min(99, Math.max(1, ((form - BAR[0]) / (BAR[1] - BAR[0])) * 100));
   return (
-    `<circle class="sun" cx="108" cy="${122 - fresh * 68}" r="16" fill="var(--sun)" opacity="${0.1 + fresh * 0.9}"/>${clouds}` +
-    (drops
-      ? `<g class="rain" stroke="var(--ink2)" stroke-width="1.6" stroke-linecap="round" opacity=".8">${drops}</g>`
-      : "")
+    `<div class="formbar" aria-hidden="true">${parts}<u style="left:${at.toFixed(1)}%"></u></div>` +
+    `<div class="formrow"><b>Form ${signed(form)}</b><span>${esc(zone.name)}: ${RANGES[zone.key]}</span></div>`
   );
-}
-
-/**
- * The scene as SVG content. `frame.wheel` is the pedals' angle, `drift` how far
- * the clouds have moved, `progress` the way from the marker (0) to today (1).
- */
-export function sceneSvg(model, { wheel, drift, progress }) {
-  const { at, marker, change, form, riding, line, id = "sky" } = model;
-  const ground = `${roadPath(0, 320)}V190H0Z`;
-  const markerX = marker === null ? null : roadX(marker);
-  let climber = "";
-  if (at !== null) {
-    const today = roadX(at);
-    const x = markerX === null ? today : markerX + (today - markerX) * progress;
-    if (markerX !== null) {
-      const fell = change < 0;
-      climber +=
-        `<path class="stretch" d="${roadPath(Math.min(x, markerX), Math.max(x, markerX))}" fill="none" stroke="var(${fell ? "--ink2" : "--ink"})" stroke-width="3"${fell ? ' stroke-dasharray="3 5"' : ""}/>` +
-        `<circle class="marker" cx="${markerX}" cy="${road(markerX)}" r="4.5" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>`;
-    }
-    const front = Math.min(TOP, x + 13);
-    const slope = (Math.atan2(road(front) - road(x - 13), front - (x - 13)) * 180) / Math.PI;
-    const fresh = form === null ? 0.5 : freshness(form);
-    climber += `<g class="rider" transform="translate(${x} ${road(x) - 1.5}) rotate(${slope}) scale(1.12)">${rider(fresh, riding, wheel)}</g>`;
-  }
-  return (
-    `<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="var(--zc)" stop-opacity="0"/><stop offset=".55" stop-color="var(--zc)" stop-opacity=".34"/></linearGradient></defs>` +
-    `<rect width="320" height="190" fill="url(#${id})"/>` +
-    sky(model, drift) +
-    `<path d="M0 150L46 116L82 140L140 98L188 134L320 120V190H0Z" fill="var(--zc)" opacity=".28"/>` +
-    `<path d="${ground}" fill="var(--card)"/><path d="${ground}" fill="var(--zc)" opacity=".55"/>` +
-    `<path d="${roadPath(0, TOP)}" fill="none" stroke="var(--zc)" stroke-width="2.5" opacity=".55"/>` +
-    `<g transform="translate(${TOP} ${road(TOP)})"><line y2="-20" stroke="var(--ink)" stroke-width="2"/><path d="M0 -20L13 -16L0 -12Z" fill="var(--ink)"/></g>` +
-    `<text x="${TOP + 4}" y="${road(TOP) + 30}" font-size="11" text-anchor="middle">${esc(summitText(model))}</text>` +
-    climber +
-    `<text x="12" y="181" font-size="12" font-weight="600">${esc(line)}</text>`
-  );
-}
-
-// ---------- motion ----------
-
-const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t));
-
-let scenes = 0;
-
-/** Draws a scene into `svg`, and moves it only while someone can see it. */
-export class Scene {
-  #svg;
-  #id = `intervals-sky-${++scenes}`;
-  #model = null;
-  #mode = "off";
-  #seen = false;
-  #opened = null; // seconds into the opening; null before there is one
-  #wheel = 0.6;
-  #drift = 0;
-  #request = null;
-  #last = null;
-  #observer;
-
-  constructor(svg) {
-    this.#svg = svg;
-    this.#observer = new IntersectionObserver((entries) => {
-      this.#seen = entries.at(-1).isIntersecting;
-      this.#run();
-    });
-    this.#observer.observe(svg);
-    document.addEventListener("visibilitychange", this.#run);
-  }
-
-  /** `mode` is "live", "opening" (stops once the rider is there) or "off". */
-  setMotion(mode) {
-    this.#mode = mode;
-    if (mode === "off") this.#opened = OPENING;
-    if (this.#model) this.#draw();
-    this.#run();
-  }
-
-  update(model) {
-    this.#model = { ...model, id: this.#id };
-    if (this.#opened === null && model.at !== null) {
-      this.#opened = model.marker === null ? OPENING : 0;
-    }
-    this.#draw();
-    this.#run();
-  }
-
-  destroy() {
-    this.#observer.disconnect();
-    document.removeEventListener("visibilitychange", this.#run);
-    this.#model = null;
-    this.#run();
-  }
-
-  #moves() {
-    if (!this.#model || this.#mode === "off" || !this.#seen || document.hidden) return false;
-    if (this.#opened !== null && this.#opened < OPENING) return true;
-    const { at, form, riding } = this.#model;
-    if (this.#mode !== "live" || form === null) return false;
-    return (riding && at !== null) || cloudCover(form) > 0;
-  }
-
-  /** Starts or stops the frames, whichever is due. */
-  #run = () => {
-    const moves = this.#moves();
-    if (moves && this.#request === null) {
-      this.#last = null;
-      this.#request = requestAnimationFrame(this.#step);
-    } else if (!moves && this.#request !== null) {
-      cancelAnimationFrame(this.#request);
-      this.#request = null;
-    }
-  };
-
-  #step = (now) => {
-    const seconds = this.#last === null ? 0 : Math.max(0, now - this.#last) / 1000;
-    this.#last = now;
-    const { form, riding } = this.#model;
-    if (this.#opened !== null) this.#opened = Math.min(OPENING, this.#opened + seconds);
-    if (form !== null) {
-      if (riding) this.#wheel += ((seconds * cadence(form)) / 60) * TURN;
-      this.#drift += seconds * (4 + Math.max(0, -form) * 0.25);
-    }
-    this.#draw();
-    this.#request = this.#moves() ? requestAnimationFrame(this.#step) : null;
-  };
-
-  #draw() {
-    this.#svg.innerHTML = sceneSvg(this.#model, {
-      wheel: this.#wheel,
-      drift: this.#drift,
-      progress: ease((this.#opened ?? OPENING) / OPENING),
-    });
-  }
-}
-
-// ---------- the card ----------
-
-// The scene's colour eases from one zone to the next. @property is ignored in a
-// shadow root, so it is registered here; without it the colour just changes.
-try {
-  CSS.registerProperty({
-    name: "--zc",
-    syntax: "<color>",
-    inherits: true,
-    initialValue: "#888",
-  });
-} catch {
-  // an older browser, or already registered
 }
 
 export const CLIMB_CSS = `
-  .climb { --zc: var(--ink2); overflow: hidden; }
-  .climb.eases { transition: --zc .6s; }
-  .climb .top { position: relative; padding: 16px 16px 0; }
-  .climb .head { display: flex; justify-content: space-between; gap: 12px; }
-  .climb .zone { font-size: 20px; font-weight: 600; }
-  .climb .race { font-size: 14px; font-weight: 600; padding-top: 3px; white-space: nowrap; }
-  .climb .say { min-height: 1.45em; font-size: 13px; color: var(--ink2); }
-  .climb svg { display: block; width: 100%; height: auto; }
-  /* The sky reaches up behind the words, less on a narrow card, where the rider
-     at the summit would touch them. */
-  .climb .scene { margin-top: max(-34px, -7.5%); }
-  .climb svg text { fill: var(--ink); font-family: inherit; }
-  .climb.old svg { opacity: .7; }
+  .climb { overflow: hidden; }
+  .climb .stage { position: relative; }
+  .climb .scene { overflow: hidden; }
+  .climb .words { position: absolute; z-index: 1; left: 18px; top: 14px; max-width: min(46%, 330px); pointer-events: none; color: #1a1e21; transition: color .6s; }
+  .climb.white .words { color: #fff; }
+  .climb .zone { font-size: 26px; font-weight: 700; line-height: 1.15; }
+  .climb .say { margin-top: 3px; font-size: 14px; }
+  .climb .race { position: absolute; z-index: 1; right: 14px; top: 14px; display: flex; align-items: center; gap: 7px; padding: 8px 12px 8px 10px; border-radius: 99px; background: #15191d; color: #fff; font-size: 13px; font-weight: 700; line-height: 1; white-space: nowrap; }
+  .climb.white .race { box-shadow: 0 0 0 1px #ffffff47; }
+  .climb .race::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--zc, #e6edf2); }
+  .climb .under { padding: 16px 18px 18px; }
+  .climb .under:empty { display: none; }
+  .climb .figures + .formbar { margin-top: 16px; }
+  .climb .formbar { position: relative; display: flex; gap: 2px; height: 8px; margin: 5px 0 12px; }
+  .climb .formbar i { opacity: .36; }
+  .climb .formbar i.on { opacity: 1; }
+  .climb .formbar i:first-child { border-radius: 4px 0 0 4px; }
+  .climb .formbar i:nth-child(5) { border-radius: 0 4px 4px 0; }
+  .climb .formbar u { position: absolute; top: -5px; width: 4px; height: 18px; margin-left: -2px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 2px var(--card); }
+  .climb .formrow { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 14px; }
+  .climb .formrow span { color: var(--ink2); }
+  .climb.old .stage { opacity: .7; }
+  ${MOUNTAIN_CSS}
 `;
 
-export function climbBody(payload, ctx) {
+/** `numbers` also gives the figures under the mountain, for the card on its own. */
+export function climbBody(payload, ctx, numbers = false) {
   const { name, say, race, label } = words(payload, ctx);
-  const { zone } = climb(payload);
-  // The card sets a --name-... where the zone's own colour is too faint to read.
-  const colour = zone ? `var(--name-${zone.key}, ${zone.colour})` : "var(--ink)";
+  const under = (numbers ? NUMBERS.body(payload, ctx) : "") + formBar(payload);
   return (
-    `<div class="top"><div class="head"><div class="zone" style="color:${colour}">${esc(name)}</div>` +
+    `<div class="stage"><div class="words"><div class="zone">${esc(name)}</div><div class="say">${esc(say)}</div></div>` +
     (race ? `<div class="race">${esc(race)}</div>` : "") +
-    `</div><div class="say">${esc(say)}</div></div>` +
-    `<div class="scene" role="img" aria-label="${esc(label)}"></div>`
+    `<div class="scene" role="img" aria-label="${esc(label)}"></div></div>` +
+    `<div class="under">${under}</div>`
   );
 }
 
-/** Puts the scene in the body. `root` outlives it, so the colour can ease. */
-export function climbAfter(root, payload, { keep, motion, notice }) {
-  const first = !keep.climb;
-  if (first) {
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", "0 0 320 190");
-    const scene = new Scene(svg);
-    keep.climb = { svg, scene, destroy: () => scene.destroy() };
+/** Puts the mountain in the body. `root` outlives the body's HTML, and so does it. */
+export function climbAfter(root, payload, { hass, config, keep, motion, notice }) {
+  if (!keep.climb) {
+    const view = document.createElement("div");
+    view.className = "view";
+    view.innerHTML = VIEW_HTML;
+    const mountain = new Mountain(view);
+    keep.climb = { view, mountain, destroy: () => mountain.destroy() };
   }
-  const { svg, scene } = keep.climb;
+  const { view, mountain } = keep.climb;
   const place = root.querySelector(".scene");
-  if (svg.parentNode !== place) place.append(svg);
+  if (view.parentNode !== place) place.append(view);
 
   const model = sceneModel(payload);
-  root.classList.toggle("eases", !first && motion !== "off");
+  const sky = skyOf(model, config, hass?.states);
   root.classList.toggle("old", Boolean(notice));
-  root.style.setProperty("--zc", model.zone?.colour ?? "var(--ink2)");
-  scene.setMotion(motion);
-  scene.update(model);
+  root.classList.toggle("white", sky.light === "dusk" || sky.light === "night");
+  root.style.setProperty("--zc", climb(payload).zone?.colour ?? "#e6edf2");
+  mountain.setMotion(motion);
+  mountain.setSky(sky);
+  mountain.update(model);
 }
+
+export const climbWatches = watched;

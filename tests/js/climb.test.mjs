@@ -1,13 +1,7 @@
 import assert from "node:assert/strict";
-import { afterEach, beforeEach, describe, test } from "node:test";
+import { describe, test } from "node:test";
 
-import {
-  Scene,
-  climbBody,
-  sceneModel,
-  sceneSvg,
-  words,
-} from "../../custom_components/intervals_training/frontend/intervals-climb.js";
+import { climbBody, formBar, words } from "../../custom_components/intervals_training/frontend/intervals-climb.js";
 
 // Invented numbers, shaped like payload.py's reply.
 const payload = (fitness = {}, changes = {}) => ({
@@ -34,84 +28,6 @@ const ALL_NULL = payload(
   { race: null, trained_today: false },
 );
 const NO_FORM = payload({ atl: null, form: null, zone: null });
-
-const FRAME = { wheel: 0.6, drift: 0, progress: 1 };
-const draw = (data, frame = {}) => sceneSvg(sceneModel(data), { ...FRAME, ...frame });
-const has = (svg, name) => svg.includes(`class="${name}"`);
-const riderX = (svg) => Number(/class="rider" transform="translate\(([\d.]+)/.exec(svg)[1]);
-const markerX = (svg) => Number(/class="marker" cx="([\d.]+)"/.exec(svg)[1]);
-
-describe("sceneSvg", () => {
-  test("draws every payload without a bad number", () => {
-    for (const data of [payload(), NEW_ACCOUNT, NEW_BEST, FALLEN, ALL_NULL, NO_FORM, {}, null]) {
-      for (const progress of [0, 0.5, 1]) {
-        const svg = draw(data, { progress, wheel: 7, drift: 500 });
-        assert.doesNotMatch(svg, /NaN|undefined|null|Infinity/);
-      }
-    }
-  });
-
-  test("shows where fitness was 6 weeks ago, if known", () => {
-    assert.ok(has(draw(payload()), "marker"));
-    assert.ok(has(draw(payload()), "stretch"));
-    const fresh = draw(NEW_ACCOUNT);
-    assert.ok(has(fresh, "rider"));
-    assert.ok(!has(fresh, "marker"));
-    assert.ok(!has(fresh, "stretch"));
-  });
-
-  test("moves the rider from the marker to today", () => {
-    for (const data of [payload(), FALLEN]) {
-      const [start, middle, end] = [0, 0.5, 1].map((progress) => riderX(draw(data, { progress })));
-      assert.equal(start, markerX(draw(data)));
-      assert.equal(Math.sign(middle - start), Math.sign(end - start));
-      assert.equal(Math.sign(end - middle), Math.sign(end - start));
-    }
-    assert.ok(riderX(draw(payload())) > markerX(draw(payload())));
-    assert.ok(riderX(draw(FALLEN)) < markerX(draw(FALLEN)));
-  });
-
-  test("dashes the stretch only when fitness fell", () => {
-    assert.match(draw(FALLEN), /stroke-dasharray/);
-    assert.doesNotMatch(draw(payload()), /stroke-dasharray/);
-    assert.doesNotMatch(draw(payload({ six_weeks_ago: 50.6 })), /stroke-dasharray/);
-  });
-
-  test("names the summit", () => {
-    assert.match(draw(NEW_BEST), />New best</);
-    assert.match(draw(payload()), />Best 62</);
-    for (const data of [payload(), NEW_ACCOUNT, FALLEN, ALL_NULL]) {
-      assert.doesNotMatch(draw(data), /New best/);
-    }
-    assert.doesNotMatch(draw(ALL_NULL), /Best/);
-  });
-
-  test("rains only in High risk", () => {
-    assert.ok(has(draw(payload({ form: -36, zone: "high_risk" })), "rain"));
-    assert.ok(!has(draw(payload({ form: -30, zone: "optimal" })), "rain"));
-    assert.ok(!has(draw(ALL_NULL), "rain"));
-  });
-
-  test("puts a foot down when there was no training today", () => {
-    const rest = payload({}, { trained_today: false });
-    assert.match(draw(rest), /-9,-0\.5"/);
-    assert.doesNotMatch(draw(payload()), /-9,-0\.5"/);
-  });
-
-  test("shows no sun, clouds or rider for numbers that are missing", () => {
-    const noForm = draw(NO_FORM);
-    assert.ok(has(noForm, "rider"));
-    assert.ok(!has(noForm, "sun") && !has(noForm, "cloud"));
-    assert.ok(!has(draw(ALL_NULL), "rider"));
-    assert.match(draw(ALL_NULL), /No fitness value yet/);
-  });
-
-  test("uses its own gradient id", () => {
-    const svg = sceneSvg({ ...sceneModel(payload()), id: "x7" }, FRAME);
-    assert.match(svg, /id="x7"/);
-    assert.match(svg, /url\(#x7\)/);
-  });
-});
 
 describe("words", () => {
   test("name the zone and what it means", () => {
@@ -186,142 +102,42 @@ test("climbBody describes the scene for screen readers", () => {
   assert.doesNotMatch(climbBody(ALL_NULL), /class="race"/);
 });
 
-describe("Scene", () => {
-  const NAMES = ["requestAnimationFrame", "cancelAnimationFrame", "IntersectionObserver", "document"];
-  let before, frames, now, observer, page, svg, drawn;
+test("climbBody gives the numbers only to the card on its own", () => {
+  const ctx = { today: "2026-12-25", hide: [] };
+  assert.match(climbBody(payload(), ctx, true), /class="figures"/);
+  assert.doesNotMatch(climbBody(payload(), ctx), /class="figures"/);
+});
 
-  beforeEach(() => {
-    before = NAMES.map((name) => Object.getOwnPropertyDescriptor(globalThis, name));
-    frames = new Map();
-    now = 1000;
-    drawn = [];
-    let ids = 0;
-    page = Object.assign(new EventTarget(), { hidden: false });
-    globalThis.document = page;
-    globalThis.requestAnimationFrame = (callback) => (frames.set(++ids, callback), ids);
-    globalThis.cancelAnimationFrame = (id) => frames.delete(id);
-    globalThis.IntersectionObserver = class {
-      constructor(callback) {
-        observer = { on: true, see: (isIntersecting) => callback([{ isIntersecting }]) };
-      }
-      observe() {}
-      disconnect() {
-        observer.on = false;
-      }
-    };
-    svg = {
-      set innerHTML(html) {
-        drawn.push(html);
-      },
-    };
-  });
+describe("formBar", () => {
+  const at = (form, zone) => {
+    const html = formBar(payload({ form, zone }));
+    return { html, left: Number(/<u style="left:([\d.]+)%/.exec(html)[1]) };
+  };
 
-  afterEach(() => {
-    NAMES.forEach((name, i) => {
-      if (before[i]) Object.defineProperty(globalThis, name, before[i]);
-      else delete globalThis[name];
-    });
-  });
-
-  /** Runs `seconds` of frames at 60 a second; returns how many were drawn. */
-  const run = (seconds) => {
-    let count = 0;
-    for (const end = now + seconds * 1000; now < end; now += 1000 / 60) {
-      const due = [...frames.values()];
-      frames.clear();
-      count += due.length;
-      due.forEach((callback) => callback(now));
+  test("marks the form in its own zone", () => {
+    const edges = { high_risk: [0, 25], optimal: [25, 50], grey: [50, 68.75], fresh: [68.75, 87.5], transition: [87.5, 100] };
+    for (const [form, zone] of [[-35, "high_risk"], [-12, "optimal"], [0, "grey"], [12, "fresh"], [25, "transition"]]) {
+      const { html, left } = at(form, zone);
+      const [low, high] = edges[zone];
+      assert.ok(left > low && left < high, zone);
+      assert.equal(html.match(/class="on"/g).length, 1);
     }
-    return count;
-  };
-  const scene = (mode, data = payload(), seen = true) => {
-    const made = new Scene(svg);
-    made.setMotion(mode);
-    made.update(sceneModel(data));
-    if (seen) observer.see(true);
-    return made;
-  };
-  const last = () => drawn.at(-1);
-  const REST_FRESH = payload({ form: 30, zone: "transition" }, { trained_today: false });
-
-  test("rides from the marker to today in 1.5 seconds", () => {
-    scene("live");
-    assert.equal(riderX(last()), markerX(last()));
-    run(1.4);
-    assert.ok(riderX(last()) < riderX(draw(payload())));
-    run(0.2);
-    assert.equal(riderX(last()), riderX(draw(payload())));
   });
 
-  test("keeps going when live, one frame at a time", () => {
-    scene("live");
-    run(2);
-    assert.ok(run(1) >= 59);
-    assert.ok(frames.size === 1);
+  test("stays on the bar for extreme values", () => {
+    assert.equal(at(-120, "high_risk").left, 1);
+    assert.equal(at(90, "transition").left, 99);
   });
 
-  test("stops after the opening", () => {
-    scene("opening");
-    assert.ok(run(1.6) > 60);
-    assert.equal(run(1), 0);
-    assert.equal(frames.size, 0);
+  test("says the value and the zone's range", () => {
+    assert.match(at(-12.4, "optimal").html, />Form −12<.*>Optimal: −30 to −11</);
+    assert.match(at(-35, "high_risk").html, />High risk: below −30</);
+    assert.match(at(25, "transition").html, />Form \+25<.*>Transition: above \+20</);
   });
 
-  test("draws one still picture of today when off", () => {
-    scene("off");
-    assert.equal(run(1), 0);
-    assert.equal(riderX(last()), riderX(draw(payload())));
-  });
-
-  test("asks for no frames when nothing would move", () => {
-    scene("live", REST_FRESH); // no pedalling and a clear sky
-    run(2);
-    assert.equal(run(1), 0);
-    scene("live", ALL_NULL);
-    assert.equal(run(1), 0);
-  });
-
-  test("stops off screen and in a hidden tab, and picks up where it was", () => {
-    scene("live", payload(), false);
-    assert.equal(run(1), 0);
-    observer.see(true);
-    assert.ok(run(0.5) > 0);
-    const at = riderX(last());
-
-    observer.see(false);
-    assert.equal(run(60), 0);
-    observer.see(true);
-    run(0.02);
-    assert.ok(riderX(last()) - at < 5);
-
-    page.hidden = true;
-    page.dispatchEvent(new Event("visibilitychange"));
-    assert.equal(run(1), 0);
-    page.hidden = false;
-    page.dispatchEvent(new Event("visibilitychange"));
-    assert.ok(run(1) > 0);
-  });
-
-  test("follows a change of motion or data while running", () => {
-    const made = scene("live");
-    run(0.5);
-    made.setMotion("off");
-    assert.equal(run(1), 0);
-    assert.equal(riderX(last()), riderX(draw(payload())));
-    made.setMotion("live");
-    made.update(sceneModel(FALLEN));
-    run(0.1);
-    assert.equal(riderX(last()), riderX(draw(FALLEN))); // no second opening
-  });
-
-  test("leaves nothing running once destroyed", () => {
-    const made = scene("live");
-    run(0.5);
-    made.destroy();
-    assert.equal(frames.size, 0);
-    assert.equal(observer.on, false);
-    observer.see(true);
-    page.dispatchEvent(new Event("visibilitychange"));
-    assert.equal(frames.size, 0);
+  test("is left out without a form value", () => {
+    assert.equal(formBar(ALL_NULL), "");
+    assert.equal(formBar(NO_FORM), "");
+    assert.equal(formBar(null), "");
   });
 });
