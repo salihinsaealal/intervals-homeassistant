@@ -25,7 +25,7 @@ const EMPTY = model({ ctl: null, form: null, zone: null, best_before: null, six_
 const NAMES = ["requestAnimationFrame", "cancelAnimationFrame", "IntersectionObserver", "ResizeObserver", "Image"];
 
 describe("Mountain", () => {
-  let before, frames, now, seen, observing, asked, broken, view, bad, made, drawn;
+  let before, frames, now, seen, observing, asked, broken, refuses, view, bad, made, drawn;
 
   /** Notes what is drawn, and every number that is not one. */
   const pen = () =>
@@ -54,6 +54,7 @@ describe("Mountain", () => {
     now = 1000;
     [asked, broken, bad, made, drawn] = [[], new Set(), [], [], []];
     observing = 0;
+    refuses = false;
     let ids = 0;
     globalThis.requestAnimationFrame = (callback) => (frames.set(++ids, callback), ids);
     globalThis.cancelAnimationFrame = (id) => frames.delete(id);
@@ -76,10 +77,21 @@ describe("Mountain", () => {
     globalThis.Image = class {
       width = 224 * 8;
       set src(url) {
-        this.name = url.split("/").at(-1);
+        this.url = url;
+        this.name = url.split("/").at(-1).split("?")[0];
         asked.push(this.name);
       }
+      get src() {
+        return this.url;
+      }
+      get complete() {
+        return true;
+      }
+      get naturalWidth() {
+        return broken.has(this.name) ? 0 : 1000;
+      }
       decode() {
+        if (refuses) return Promise.reject(new Error("refused"));
         return broken.has(this.name) ? Promise.reject(new Error("gone")) : Promise.resolve();
       }
     };
@@ -212,8 +224,7 @@ describe("Mountain", () => {
   });
 
   test("goes on without a picture that fails, and asks again later", async (t) => {
-    let clock = 5000;
-    t.mock.method(performance, "now", () => clock);
+    t.mock.timers.enable({ apis: ["setTimeout"] });
     broken.add("rider-rest.webp");
     const mountain = await show("live");
     await run(3);
@@ -221,10 +232,78 @@ describe("Mountain", () => {
     assert.equal(count(), 1);
     assert.ok(tag("best").textContent.includes("62"));
     broken.clear();
-    clock += 31_000;
+    t.mock.timers.tick(1000);
     await run(12);
     assert.equal(count(), 2);
     assert.equal(mountain.at, place(model()));
+  });
+
+  test("shows the sky alone while the mountain fails, and all of it once it is there", async (t) => {
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    broken.add("mountain-dusk.webp");
+    const white = [];
+    const mountain = new Mountain(view, (on) => white.push(on));
+    made.push(mountain);
+    mountain.setMotion("live");
+    mountain.setSky({ ...SKY, light: "dusk" });
+    mountain.update(model());
+    seen(true);
+    await settle();
+    await run(2);
+    // The words are readable on this sky, and nothing hangs in the air.
+    assert.ok(view.classList.contains("dusk") && view.classList.contains("bare"));
+    assert.equal(white.at(-1), true);
+    assert.equal(drawn.length, 0);
+    const count = () => asked.filter((name) => name === "mountain-dusk.webp").length;
+    // 1, 2, 4 seconds and so on, and once a minute in the end.
+    for (const [seconds, times] of [[1, 2], [2, 3], [4, 4], [8, 5], [16, 6], [32, 7], [60, 8], [60, 9]]) {
+      t.mock.timers.tick(seconds * 1000 - 1);
+      await settle();
+      assert.equal(count(), times - 1);
+      t.mock.timers.tick(1);
+      await settle();
+      assert.equal(count(), times);
+    }
+    broken.clear();
+    t.mock.timers.tick(60_000);
+    await settle();
+    assert.ok(!view.classList.contains("bare"));
+    assert.match(view.querySelector(".box").querySelector(".dusk").src, /mountain-dusk\.webp\?again=\d+$/);
+    await run(12);
+    assert.ok(drawn.length > 0);
+    assert.equal(mountain.at, place(model())); // it waited, so the ride is seen
+  });
+
+  test("keeps the old light, and its words, while the next one fails", async (t) => {
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    const mountain = await show("live");
+    broken.add("mountain-night.webp");
+    mountain.setSky({ ...SKY, light: "night" });
+    await settle();
+    assert.ok(view.classList.contains("day") && !view.classList.contains("white"));
+    broken.clear();
+    t.mock.timers.tick(1000);
+    await settle();
+    assert.ok(view.classList.contains("night") && view.classList.contains("white"));
+  });
+
+  test("draws a picture that has loaded, even if the browser won't unpack it early", async () => {
+    refuses = true;
+    const mountain = await show("live");
+    await run(12);
+    assert.ok(!view.classList.contains("bare"));
+    assert.equal(mountain.at, place(model()));
+  });
+
+  test("asks for nothing more once it is destroyed", async (t) => {
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    broken.add("mountain-day.webp");
+    const mountain = await show("live");
+    const before = asked.length;
+    mountain.destroy();
+    t.mock.timers.tick(600_000);
+    await settle();
+    assert.equal(asked.length, before);
   });
 
   test("names the places, without an old one or a best that is not known", async () => {

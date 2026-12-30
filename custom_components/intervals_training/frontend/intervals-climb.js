@@ -110,7 +110,8 @@ export function climbAfter(root, payload, { hass, config, keep, motion, notice }
     const view = document.createElement("div");
     view.className = "view";
     view.innerHTML = VIEW_HTML;
-    const mountain = new Mountain(view);
+    // The words are white with the light that shows, not with one still to come.
+    const mountain = new Mountain(view, (white) => root.classList.toggle("white", white));
     keep.climb = { view, mountain, destroy: () => mountain.destroy() };
   }
   const { view, mountain } = keep.climb;
@@ -120,7 +121,6 @@ export function climbAfter(root, payload, { hass, config, keep, motion, notice }
   const model = sceneModel(payload);
   const sky = skyOf(model, config, hass?.states);
   root.classList.toggle("old", Boolean(notice));
-  root.classList.toggle("white", sky.light === "dusk" || sky.light === "night");
   root.style.setProperty("--zc", climb(payload).zone?.colour ?? "#e6edf2");
   mountain.setMotion(motion);
   mountain.setSky(sky);

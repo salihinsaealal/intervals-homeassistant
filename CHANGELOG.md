@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.1.1
+
+### Fixed
+
+- The mountain and the sky of the Climb card could stay missing, with a white title on a white card. This happened when the page was opened while Home Assistant was starting, and lasted for hours behind a proxy such as Cloudflare. The card now asks for a missing picture again until it is there.
+
 ## 3.1.0
 
 You don't need to set anything up again, and your dashboards keep working.

@@ -9,7 +9,7 @@ const HERE = new URL(".", import.meta.url);
 const RATIO = 0.72; // the picture's height for a width of 1
 const HOUSE = [0.7475, 0.752]; // its chimney
 const LIGHTS = ["day", "dusk", "night", "grey"];
-const RETRY = 30; // seconds before a picture that failed is asked for again
+const LONGEST = 60; // seconds at most before a picture that failed is asked for again
 const REST = 5; // seconds at the top before the ride starts again
 const TIRED = -22; // the form below which the rider hangs their head
 
@@ -65,6 +65,7 @@ export const MOUNTAIN_CSS = `
   .view.narrow .tag { font-size: 13px; }
   .view.narrow .tag b { font-size: 21px; }
   .view .tag[hidden] { display: none; }
+  .view.bare .tag, .view.bare .leads, .view.bare .box { visibility: hidden; }
   .view .leads path { fill: none; stroke: currentColor; opacity: .55; }
   .view .leads circle { fill: currentColor; }
 `;
@@ -84,7 +85,9 @@ export class Mountain {
   #request = null;
   #last = null;
   #time = 0;
-  #pictures = new Map(); // name -> { image, ready, failed }
+  #pictures = new Map(); // name -> { image, ready, timer }
+  #shown = null; // the light whose mountain can be seen, null before the first
+  #onWhite;
   #sizes;
   #visible;
   #width = 0; // of the view
@@ -105,8 +108,11 @@ export class Mountain {
   #glow = 0;
   #sparks = [];
 
-  constructor(view) {
+  /** `onWhite` is told whether words over the scene have to be white. */
+  constructor(view, onWhite) {
     this.#view = view;
+    this.#onWhite = onWhite;
+    view.classList.toggle("bare", true);
     this.#canvas = view.querySelector("canvas");
     this.#pen = this.#canvas.getContext("2d");
     this.#sizes = new ResizeObserver(() => this.#arrange());
@@ -162,6 +168,7 @@ export class Mountain {
     this.#visible.disconnect();
     document.removeEventListener("visibilitychange", this.#run);
     this.#run();
+    for (const { timer } of this.#pictures.values()) clearTimeout(timer);
     this.#pictures.clear();
   }
 
@@ -170,39 +177,66 @@ export class Mountain {
   /** A picture's image once it can be drawn at once, else null while it loads. */
   #picture(name, then) {
     let entry = this.#pictures.get(name);
-    if (entry?.failed && performance.now() - entry.failed > RETRY * 1000) entry = null;
     if (!entry) {
-      const image = new Image();
-      entry = { image, ready: false, failed: 0 };
+      entry = { image: null, ready: false, timer: null };
       this.#pictures.set(name, entry);
-      image.src = new URL(name, HERE).href;
-      // Unpacked before it is drawn, or its first frame would be late.
-      image.decode().then(
+      this.#load(name, entry, then, 0);
+    }
+    return entry.ready ? entry.image : null;
+  }
+
+  /** Asks for a picture, and again after ever longer waits when it fails. */
+  #load(name, entry, then, tries) {
+    const url = new URL(name, HERE);
+    // Always another address: a browser or a proxy may keep a "not found" for hours,
+    // as from a page opened while Home Assistant was starting.
+    if (tries) url.search = `again=${Date.now()}`;
+    const image = new Image();
+    entry.image = image;
+    image.src = url.href;
+    // Unpacked before it is drawn, or its first frame would be late. Some browsers
+    // refuse to unpack a picture that has loaded and can be drawn all the same.
+    image
+      .decode()
+      .catch((error) => {
+        if (!(image.complete && image.naturalWidth)) throw error;
+      })
+      .then(
         () => {
-          entry.ready = true;
           if (this.#gone) return;
+          entry.ready = true;
           then?.();
           this.#draw(0);
         },
         () => {
-          entry.failed = performance.now() || 1;
+          if (this.#gone) return;
+          const wait = Math.min(LONGEST, 2 ** tries);
+          entry.timer = setTimeout(() => this.#load(name, entry, then, tries + 1), wait * 1000);
         },
       );
-    }
-    return entry.ready ? entry.image : null;
   }
 
   /** Changes to another light once its picture is there, not before. */
   #light(light) {
     const show = () => {
       if (this.#sky.light !== light) return; // it changed again
-      const { classList } = this.#view;
       const image = this.#view.querySelector(".box").querySelector(`.${light}`);
-      if (!image.src) image.src = new URL(`mountain-${light}.webp`, HERE).href;
-      for (const other of LIGHTS) classList.toggle(other, other === light);
-      classList.toggle("white", light === "dusk" || light === "night");
+      if (!image.src) image.src = this.#pictures.get(`mountain-${light}.webp`).image.src;
+      this.#view.classList.toggle("bare", false);
+      this.#shown = light;
+      this.#wear(light);
     };
     if (this.#picture(`mountain-${light}.webp`, show)) show();
+    // With no mountain yet, the sky and the colour of the words need not wait.
+    else if (!this.#shown) this.#wear(light);
+  }
+
+  #wear(light) {
+    const { classList } = this.#view;
+    const white = light === "dusk" || light === "night";
+    for (const other of LIGHTS) classList.toggle(other, other === light);
+    classList.toggle("white", white);
+    this.#onWhite?.(white);
   }
 
   get #kind() {
@@ -282,7 +316,7 @@ export class Mountain {
 
   #ride(seconds) {
     const { at, form, riding, isNewBest } = this.#model;
-    if (at === null || !this.#ready()) return;
+    if (at === null || !this.#shown || !this.#ready()) return;
     this.#born += seconds;
     if (this.#at < this.#now) {
       // They speed up, hold their pace, and brake for the place they have reached.
@@ -400,11 +434,13 @@ export class Mountain {
     const p = this.#pen;
     const sharp = this.#canvas.width / this.#width;
     const { at, form } = this.#model;
-    const { light, cloud, falls } = this.#sky;
+    const { cloud, falls } = this.#sky;
+    const light = this.#shown;
     this.#time += seconds;
     p.setTransform(sharp, 0, 0, sharp, 0, 0);
     p.globalAlpha = 1;
     p.clearRect(0, 0, this.#width, this.#height);
+    if (!light) return; // nothing without the mountain under it
     p.lineCap = "round";
     p.lineJoin = "round";
     if (light === "night" && cloud < 1) this.#stars(p);
@@ -484,7 +520,7 @@ export class Mountain {
     if (!sheet || alpha <= 0) return;
     const tile = sheet.width / columns;
     let from = [sheet, (i % columns) * tile, Math.floor(i / columns) * tile];
-    const colour = TINT[this.#sky.light];
+    const colour = TINT[this.#shown];
     if (colour) {
       if (!this.#small) {
         const canvas = document.createElement("canvas");
@@ -515,7 +551,7 @@ export class Mountain {
   #cyclist(p) {
     if (!this.#ready()) return;
     const u = this.#unit;
-    const night = this.#sky.light === "night";
+    const night = this.#shown === "night";
     const moving = this.#mode !== "off";
     const going = moving && this.#at < this.#now;
     const place = this.#point(this.#at);
@@ -581,7 +617,7 @@ export class Mountain {
   #flags(p, wind) {
     const u = this.#unit;
     const t = this.#time * 4.4 * wind;
-    const shade = SHADE[this.#sky.light] ?? 1;
+    const shade = SHADE[this.#shown] ?? 1;
     const rows = 26;
     const tall = u * 1.32;
     ROAD.feathers.forEach(([fx, fy], i) => {
@@ -625,7 +661,7 @@ export class Mountain {
       const y = HOUSE[1] * this.#h - age * u * 1.35;
       const r = u * (0.05 + age * 0.2);
       const g = p.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, this.#sky.light === "night" ? "#8995a6" : "#ffffff");
+      g.addColorStop(0, this.#shown === "night" ? "#8995a6" : "#ffffff");
       g.addColorStop(1, "#ffffff00");
       p.globalAlpha = 0.34 * (1 - age) * Math.min(1, age * 8);
       p.fillStyle = g;
