@@ -1,8 +1,8 @@
 # Changelog
 
-## 3.1.0-beta.1
+## 3.1.0
 
-A test version. You don't need to set anything up again, and your dashboards keep working.
+You don't need to set anything up again, and your dashboards keep working.
 
 ### New
 
