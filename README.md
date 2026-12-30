@@ -103,7 +103,7 @@ motion: opening
 
 ### Reading the Climb card
 
-- **Height** is your fitness. The finish is your best in the last year, and its clock shows the number.
+- **Height** is your fitness: halfway up is half of your best. The finish is your best in the last year, and its clock shows the number.
 - **The ring on the road** is where you were 6 weeks ago. The bright part of the road is what you gained since then. A dashed line is what you lost.
 - **The colour of the road** is your form zone. Riding speed follows your form too, and the rider looks tired when it is low.
 - **Clouds and rain** follow your form, unless you choose the real weather.

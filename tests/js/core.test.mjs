@@ -85,11 +85,11 @@ describe("ZONES", () => {
 });
 
 describe("heightOf", () => {
-  test("runs from 40% of the best to the best", () => {
+  test("is the share of the best", () => {
     assert.equal(heightOf(62, 62), 1);
-    assert.equal(heightOf(24.8, 62), 0);
-    assert.equal(heightOf(10, 62), 0);
-    assert.equal(heightOf(43.4, 62), 0.5);
+    assert.equal(heightOf(0, 62), 0);
+    assert.equal(heightOf(12.4, 62), 0.2);
+    assert.equal(heightOf(31, 62), 0.5);
     assert.equal(heightOf(80, 62), 1);
   });
 
@@ -167,7 +167,7 @@ describe("climb", () => {
     const scene = climb(withFitness({ ctl: 70, best_before: 60, six_weeks_ago: 55 }));
     assert.equal(scene.at, 1);
     assert.equal(scene.marker, heightOf(55, 70));
-    assert.ok(Math.abs(scene.marker - 0.64) < 0.01);
+    assert.ok(Math.abs(scene.marker - 0.786) < 0.01);
     assert.equal(scene.best, 60);
     assert.equal(scene.isNewBest, true);
   });

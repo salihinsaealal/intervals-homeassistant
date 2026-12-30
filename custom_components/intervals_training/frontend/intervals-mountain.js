@@ -413,7 +413,7 @@ export class Mountain {
       let edge = this.#x + this.#w * (left ? 0.13 : 0.88);
       let y = Math.max(left ? under : 0, me[1] - u * 1.75);
       if (narrow && left) [edge, y] = [84, Math.max(under, this.#y + this.#h * 0.13)];
-      else if (narrow) [edge, y] = [Math.max(me[0] + 8, W - 112), Math.min(this.#y + this.#h * 0.3, me[1] - u * 0.6)];
+      else if (narrow) [edge, y] = [Math.max(me[0] + 8, W - 98), Math.min(this.#y + this.#h * 0.3, me[1] - u * 0.6)];
       if (!left && beside !== null && Math.abs(y - beside) < 58) y = beside + 58;
       put("now", fitness, "Fitness today", me, [me[0], y], [edge, y], left ? -1 : 1);
     }

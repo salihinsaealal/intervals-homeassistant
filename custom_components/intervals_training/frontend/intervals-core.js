@@ -27,11 +27,11 @@ export function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ENTITIES[c]);
 }
 
-/** Height on the road: 0 at 40% of the best fitness or below, 1 at the best. */
+/** Height on the road: the share of the best fitness, 1 at the best. */
 export function heightOf(ctl, best) {
   if (!known(ctl)) return null;
   if (!(best > 0)) return 1;
-  const height = clamp((ctl / best - 0.4) / 0.6, 0, 1);
+  const height = clamp(ctl / best, 0, 1);
   return Math.round(height * 1e9) / 1e9; // no 0.4999999999999999
 }
 

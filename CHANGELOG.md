@@ -2,6 +2,10 @@
 
 ## 3.1.1
 
+### Changed
+
+- The road of the Climb card now starts at a fitness of 0. It started at 40% of your best, so below that the rider stood at the foot and never moved. Riders are now higher up the road than before.
+
 ### Fixed
 
 - The mountain and the sky of the Climb card could stay missing, with a white title on a white card. This happened when the page was opened while Home Assistant was starting, and lasted for hours behind a proxy such as Cloudflare. The card now asks for a missing picture again until it is there.
